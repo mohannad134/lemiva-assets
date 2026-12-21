@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%;cursor:pointer;touch-action:manipulation}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1,.01,100);
+scene.add(new THREE.AmbientLight(0xd3d3d3,.95));
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(2.3,3.1,3);scene.add(key);
+const fill=new THREE.DirectionalLight(0xdfe8ff,.55);fill.position.set(-3,1,2);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffffff,.8);rim.position.set(0,2,-3);scene.add(rim);
+function eyeTexture(kind){const c=document.createElement('canvas');c.width=1024;c.height=580;const x=c.getContext('2d');
+ x.fillStyle='#000';x.fillRect(0,0,1024,580);
+ if(kind==='chevron'){x.strokeStyle='#00b7ff';x.lineWidth=64;x.lineCap='round';x.lineJoin='round';x.shadowColor='#00b7ff';x.shadowBlur=26;
+  for(const cx of [300,724]){x.beginPath();x.moveTo(cx-130,390);x.lineTo(cx,235);x.lineTo(cx+130,390);x.stroke();}}
+ else{x.fillStyle='#ff2038';x.shadowColor='#ff2038';x.shadowBlur=30;
+  for(const cx of [300,724]){x.beginPath();x.moveTo(cx,430);x.bezierCurveTo(cx-190,300,cx-150,130,cx,225);x.bezierCurveTo(cx+150,130,cx+190,300,cx,430);x.fill();}}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+const chevTex=eyeTexture('chevron'),heartTex=eyeTexture('heart');
+const mat={
+ head:new THREE.MeshPhysicalMaterial({color:0xf8faff,roughness:.32,metalness:0,clearcoat:.55,clearcoatRoughness:.35}),
+ roof:new THREE.MeshPhysicalMaterial({color:0x191f4f,roughness:.42,metalness:0,clearcoat:.35,clearcoatRoughness:.4}),
+ white:new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.35,metalness:0,clearcoat:.5,clearcoatRoughness:.35}),
+ face:new THREE.MeshPhysicalMaterial({color:0x000000,roughness:.16,metalness:0,clearcoat:1,clearcoatRoughness:.12}),
+ chevron:new THREE.MeshBasicMaterial({map:chevTex,transparent:true}),
+ heart:new THREE.MeshBasicMaterial({map:heartTex,transparent:true,opacity:0})};
+let pivot,bodyGroup,faceGroup,chevrons,hearts,modelH=2,baseY=0;
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.glb',g=>{
+ const root=g.scene;
+ const byName={};root.traverse(o=>{if(o.name)(byName[o.name]??=[]).push(o);});
+ const hide=n=>(byName[n]||[]).forEach(o=>o.visible=false);
+ hide('REACCIONES');hide('EmotionGroup');hide('Landing Pad');
+ (byName['HeadPenta']||[]).forEach(o=>o.material=mat.head);
+ (byName['Roof']||[]).forEach(o=>o.material=mat.roof);
+ (byName['Chimm']||[]).forEach(o=>o.material=mat.white);
+ (byName['Bottomsphere']||[]).forEach(o=>o.material=mat.white);
+ const faceKids=(byName['Face']||[])[0]?.children||[];
+ faceKids.forEach((o,i)=>{o.visible=false;});
+ // Face children order in GLB: Eye3 chevrons, Noraml pills, Eye3 hearts, Eye2 chevrons
+ if(faceKids[0]){chevrons=faceKids[0];chevrons.visible=true;chevrons.material=mat.chevron;}
+ if(faceKids[2]){hearts=faceKids[2];hearts.visible=false;hearts.material=mat.heart;}
+ const box=new THREE.Box3().setFromObject(root);const size=box.getSize(new THREE.Vector3());const center=box.getCenter(new THREE.Vector3());
+ modelH=size.y;root.position.sub(center);
+ pivot=new THREE.Group();pivot.add(root);scene.add(pivot);
+ bodyGroup=(byName['Cuerpo']||[])[0];faceGroup=(byName['Compornentes']||[])[0];
+ if(bodyGroup)bodyGroup.userData.y0=bodyGroup.position.y;
+ if(faceGroup)faceGroup.userData.y0=faceGroup.position.y;
+ const fit=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;
+  const vfov=THREE.MathUtils.degToRad(30);const distH=(size.y/2)/Math.tan(vfov/2);
+  const hfov=2*Math.atan(Math.tan(vfov/2)*camera.aspect);const distW=(size.x/2)/Math.tan(hfov/2);
+  camera.position.set(0,0,Math.max(distH,distW)*1.28);camera.lookAt(0,0,0);camera.updateProjectionMatrix();};
+ addEventListener('resize',fit);fit();
+ requestAnimationFrame(tick);
+});
+let tx=0,ty=0,x=0,y=0,vx=0,vy=0,last=performance.now(),flipping=false,flipStart=0,glowStart=0,landed=false;
+addEventListener('pointermove',e=>{tx=2*e.clientX/innerWidth-1;ty=1-2*e.clientY/innerHeight;});
+addEventListener('pointerleave',()=>{tx=0;ty=0;});
+function setEyes(heart){if(chevrons)chevrons.visible=!heart;if(hearts){hearts.visible=heart;mat.heart.opacity=heart?1:0;}}
+addEventListener('pointerdown',()=>{if(flipping||!pivot)return;flipping=true;landed=false;flipStart=performance.now();setEyes(false);});
+const keys=[[0,0,0,0,0],[.14,32,0,1,-1],[.50,710,3,20,-9],[1,285,7,112,-26],[1.5,200,21,216,18],[1.8,245,100,246,12],[2,332,180,280,4],[2.18,660,254,314,0],[2.5,1000,359,358,-1],[2.61,1007,360,360,0],[3,715,360,360,0],[3.48,0,360,360,0]];
+function hermite(t){let i=0;while(i<keys.length-2&&t>keys[i+1][0])i++;const a=keys[i],b=keys[i+1];const dt=b[0]-a[0],u=dt?(t-a[0])/dt:0;
+ const out=[t];for(let j=1;j<5;j++){const p0=keys[Math.max(0,i-1)][j],p1=a[j],p2=b[j],p3=keys[Math.min(keys.length-1,i+2)][j];
+  const m1=(p2-p0)/2,m2=(p3-p1)/2;const u2=u*u,u3=u2*u;
+  out[j]=(2*u3-3*u2+1)*p1+(u3-2*u2+u)*m1*dt*0+ ( -2*u3+3*u2)*p2+(u3-u2)*m2*0 + ((u3-2*u2+u)*m1+(u3-u2)*m2)*0;
+  // smoothstep blend keeps endpoints exact and motion continuous
+  const s=u*u*(3-2*u);out[j]=p1+(p2-p1)*s;}
+ return out;}
+const D=THREE.MathUtils.degToRad;
+function tick(now){requestAnimationFrame(tick);if(!pivot)return;
+ const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;const t=now/1000;
+ // idle float: 1s ease-in-out infinite ping-pong, face delayed .10s (amplitude scaled to model)
+ const amp=modelH*0.018;const tri=p=>{const c=p%2;return c<1?c:2-c;};const ease=p=>.5-.5*Math.cos(Math.PI*p);
+ if(bodyGroup)bodyGroup.position.y=bodyGroup.userData.y0+amp*ease(tri(t));
+ if(faceGroup)faceGroup.position.y=faceGroup.userData.y0+amp*ease(tri(Math.max(0,t-.10)));
+ // whole-body mouse follow spring (Spline agent code values)
+ const gx=flipping?0:tx,gy=flipping?0:ty,w=16,k=Math.exp(-w*dt);
+ const dx=gx-x,dy=gy-y,bx=vx-w*dx,by=vy-w*dy;
+ x=gx+(-dx-bx*dt)*k;y=gy+(-dy-by*dt)*k;vx=(vx-w*bx*dt)*k;vy=(vy-w*by*dt)*k;
+ let pitch=-32*y,yaw=60*x,bank=-4*x,elev=0;
+ if(flipping){const ft=(now-flipStart)/1000;
+  if(ft>=3.48){flipping=false;landed=true;glowStart=now;setEyes(true);}
+  else{const s=hermite(ft);elev=s[1]/1007*modelH*1.35;pitch+=s[2];yaw+=s[3];bank+=s[4];}}
+ pivot.position.y=baseY+elev;
+ pivot.rotation.set(D(pitch),D(yaw),D(bank));
+ if(landed&&hearts){const light=.5+.5*Math.cos((now-glowStart)*2*Math.PI/1900);mat.heart.opacity=(58+42*light)/100;}
+ renderer.render(scene,camera);}
+</script></body></html>
