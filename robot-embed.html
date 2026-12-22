@@ -566,6 +566,11 @@ for(let i=0;i<70;i++){const y=.35+Math.random()*1.85;const r=.68*(1-(y-.3)/2.2)*
 const star=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshStandardMaterial({color:0xffd166,emissive:0xffaa00,emissiveIntensity:2.2,metalness:.7,roughness:.2}));star.position.y=2.28;xmas.add(star);
 [[.42,.3,.42,0xc1121f,-.55],[.34,.24,.34,0x1d3557,.05],[.28,.2,.28,0xf4a261,.52]].forEach(g=>{const box=new THREE.Mesh(new THREE.BoxGeometry(g[0],g[1],g[2]),new THREE.MeshPhysicalMaterial({color:g[3],roughness:.35,clearcoat:.5}));box.position.set(g[4],g[1]/2,.42);box.rotation.y=.25;xmas.add(box);const rib=new THREE.Mesh(new THREE.BoxGeometry(g[0]+.012,g[1]+.012,.07),new THREE.MeshStandardMaterial({color:0xffd166,metalness:.65,roughness:.25}));rib.position.copy(box.position);rib.rotation.y=.25;xmas.add(rib);});
 
+
+// Preview Christmas layers
+const loader=new THREE.TextureLoader();
+[['tree.png',1.05,-.55,-1.2,1.15,1.9],['gifts-left.png',-1.15,-1.55,-.7,1.15,1],['gifts-right.png',1.25,-1.65,-.7,.75,.7]].forEach(a=>{loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/'+a[0],t=>{t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(a[4],a[5]),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.position.set(a[1],a[2],a[3]);scene.add(m);});});
+
 // Realistic Trash Props
 const trashGroup = new THREE.Group();
 scene.add(trashGroup);
