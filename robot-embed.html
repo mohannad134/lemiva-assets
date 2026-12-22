@@ -74,13 +74,13 @@ s.bezierCurveTo(x-.04,y+.25,x,y+.19,x,y+.15);s.bezierCurveTo(x,y+.19,x+.04,y+.25
 s.bezierCurveTo(x+.24,y+.22,x+.22,y+.02,x,y-.12);return s;}
 const heartGeom=new THREE.ExtrudeGeometry(heartShape(),{depth:.015,bevelEnabled:true,bevelThickness:.006,bevelSize:.005,bevelSegments:6});
 heartGeom.center();
-const heartMat=new THREE.MeshStandardMaterial({color:0xff3b5c,emissive:0xff1e42,emissiveIntensity:2.6,roughness:.16});
-const redGlowTex=glowTex('rgba(255,59,92,.72)','rgba(255,30,66,.25)');
+const heartMat=new THREE.MeshStandardMaterial({color:0xd40000,emissive:0xb30000,emissiveIntensity:2.6,roughness:.16});
+const redGlowTex=glowTex('rgba(212,0,0,.65)','rgba(179,0,0,.22)');
 const cyanGlowTex=haloMat.map;
 let heartsMode=false,glowStart=0;
 function setEyes(hearts){heartsMode=hearts;eyeMeshes.forEach(function(e){
 e.geometry=hearts?heartGeom:chevGeom;e.material=hearts?heartMat:eyeMat;
-const sc=hearts?.85:1;e.scale.set(sc,sc,sc);});
+const sc=hearts?.6:1;e.scale.set(sc,sc,sc);});
 haloMat.map=hearts?redGlowTex:cyanGlowTex;haloMat.needsUpdate=true;
 if(hearts)glowStart=performance.now();}
 function sheenTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
