@@ -7,10 +7,6 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
@@ -82,17 +78,13 @@ loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.gl
   fragmentShader:'varying vec2 vUv;uniform float uA;void main(){float a=pow(vUv.y,1.6)*uA;gl_FragColor=vec4(vec3(.15,.65,1.),a);}'});
  beam=new THREE.Mesh(new THREE.ConeGeometry(size.x*.34,size.y*.85,48,1,true),beamMat);
  beam.rotation.x=Math.PI;beam.position.y=-size.y*.86;scene.add(beam);
- const fit=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';camera.aspect=w/h;
+ const fit=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';camera.aspect=w/h;
   const vfov=THREE.MathUtils.degToRad(30);const distH=(size.y/2)/Math.tan(vfov/2);
   const hfov=2*Math.atan(Math.tan(vfov/2)*camera.aspect);const distW=(size.x/2)/Math.tan(hfov/2);
   camera.position.set(0,size.y*.04,Math.max(distH,distW)*1.24);camera.lookAt(0,0,0);camera.updateProjectionMatrix();};
  addEventListener('resize',fit);fit();enterStart=performance.now();
  requestAnimationFrame(tick);
 });
-const composer=new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene,camera));
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.32,.55,.82);composer.addPass(bloom);
-composer.addPass(new OutputPass());
 let tx=0,ty=0,x=0,y=0,vx=0,vy=0,last=performance.now(),flipping=false,flipStart=0,glowStart=0,landed=false;
 addEventListener('pointermove',e=>{tx=2*e.clientX/innerWidth-1;ty=1-2*e.clientY/innerHeight;});
 addEventListener('pointerleave',()=>{tx=0;ty=0;});
@@ -125,5 +117,5 @@ function tick(now){requestAnimationFrame(tick);if(!pivot)return;
  pivot.rotation.set(D(pitch),D(yaw),D(bank));
  if(shadowBlob){const sc=1-Math.min(.45,Math.max(0,elev)/modelH*.3);shadowBlob.scale.set(sc,sc,1);shadowBlob.material.opacity=.55+sc*.45;}
  if(landed&&hearts){const light=.5+.5*Math.cos((now-glowStart)*2*Math.PI/1900);const b=.72+.28*light;mat.heart.color.setRGB(b,b,b);mat.heart.opacity=1;}
- composer.render();}
+ renderer.render(scene,camera);}
 </script></body></html>
