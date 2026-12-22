@@ -122,13 +122,13 @@ const canMat=new THREE.MeshStandardMaterial({color:0x8fa3b0,roughness:.3,metalne
 const bottleMat=new THREE.MeshPhysicalMaterial({color:0x2fa8d8,roughness:.15,transparent:true,opacity:.75});
 const boxMat=new THREE.MeshStandardMaterial({color:0xb57f3e,roughness:.85});
 const peelMat=new THREE.MeshStandardMaterial({color:0xffb800,roughness:.7});
-addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.22,1),paperMat),-1.25,-1.55,.25);
-addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.18,1),paperMat),1.15,-1.62,.35);
-addTrash(new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.42,20),canMat),-.82,-1.58,.45);
-addTrash(new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.58,20),bottleMat),.88,-1.52,.2);
-addTrash(new THREE.Mesh(new THREE.BoxGeometry(.46,.32,.4),boxMat),-1.55,-1.6,-.1);
-addTrash(new THREE.Mesh(new THREE.TorusGeometry(.2,.06,10,20,Math.PI*1.2),peelMat),.45,-1.68,.55);
-addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.15,1),paperMat),-.35,-1.66,.6);
+addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.26,1),paperMat),-1.9,-1.9,.3);
+addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.22,1),paperMat),1.85,-1.93,.4);
+addTrash(new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.48,24),canMat),-1.35,-1.92,.55);
+addTrash(new THREE.Mesh(new THREE.CylinderGeometry(.14,.17,.66,24),bottleMat),1.4,-1.8,.3);
+addTrash(new THREE.Mesh(new THREE.BoxGeometry(.56,.4,.48),boxMat),-2.3,-1.9,-.1);
+addTrash(new THREE.Mesh(new THREE.TorusGeometry(.26,.08,12,24,Math.PI*1.2),peelMat),.95,-1.97,.65);
+addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.19,1),paperMat),-.95,-1.95,.7);
 trashItems.forEach(function(m,i){m.rotation.set(i*.7,i*1.1,i*.4);m.castShadow=true;});
 // realistic details: can label+top, bottle cap+label, box tape
 const canLabel=new THREE.Mesh(new THREE.CylinderGeometry(.152,.152,.2,20,1,true),new THREE.MeshStandardMaterial({color:0xd43a2e,roughness:.5}));
