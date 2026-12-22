@@ -8,22 +8,23 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const pmrem=new THREE.PMREMGenerator(renderer);
-scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
-scene.environmentIntensity=.55;
+const envScene=new RoomEnvironment();scene.environment=pmrem.fromScene(envScene,.04).texture;envScene.dispose();pmrem.dispose();
+scene.environmentIntensity=.95;
 const camera=new THREE.PerspectiveCamera(30,1,.01,100);
-scene.add(new THREE.AmbientLight(0xd3d3d3,.55));
-const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(2.4,3.4,3.2);key.castShadow=true;
-key.shadow.mapSize.set(1024,1024);key.shadow.radius=6;key.shadow.bias=-0.0002;scene.add(key);
-const fill=new THREE.DirectionalLight(0xdfe8ff,.7);fill.position.set(-3.2,1.2,2.4);scene.add(fill);
-const rim=new THREE.DirectionalLight(0xbfd4ff,1.1);rim.position.set(-1.5,2.4,-3);scene.add(rim);
-function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+scene.add(new THREE.AmbientLight(0xdbe3f0,.65));
+const key=new THREE.DirectionalLight(0xffffff,3.8);key.position.set(2.8,3.5,3.8);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);key.shadow.radius=5;key.shadow.bias=-0.0003;key.shadow.normalBias=.02;Object.assign(key.shadow.camera,{near:.5,far:14,left:-2.2,right:2.2,top:2.2,bottom:-2.2});scene.add(key);
+const fill=new THREE.DirectionalLight(0xbadaff,1.4);fill.position.set(-3.5,1,2.5);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xe0e8ff,2.5);rim.position.set(-1.8,2.8,-3.2);scene.add(rim);
+const bounce=new THREE.DirectionalLight(0x182035,.8);bounce.position.set(0,-3,1);scene.add(bounce);
+function canvasTex(w,h,draw,linear){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=linear?THREE.NoColorSpace:THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 const roofTex=canvasTex(512,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#2b2168');g.addColorStop(.5,'#1d1850');g.addColorStop(1,'#171243');x.fillStyle=g;x.fillRect(0,0,w,h);
  for(let i=0;i<9000;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;x.fillRect(Math.random()*w,Math.random()*h,1.4,1.4);}
  for(let i=0;i<5000;i++){x.fillStyle=`rgba(0,0,20,${Math.random()*.09})`;x.fillRect(Math.random()*w,Math.random()*h,1.6,1.6);}});
@@ -42,14 +43,14 @@ function faceTex(kind){return canvasTex(1024,580,(x,w,h)=>{
   for(const cx of [310,714]){x.beginPath();x.moveTo(cx,438);x.bezierCurveTo(cx-196,302,cx-152,124,cx,226);x.bezierCurveTo(cx+152,124,cx+196,302,cx,438);x.fill();}}
 });}
 const mat={
- head:new THREE.MeshPhysicalMaterial({map:bodyTex,color:0xffffff,roughness:.38,metalness:0,clearcoat:.45,clearcoatRoughness:.5,envMapIntensity:.75}),
- roof:new THREE.MeshPhysicalMaterial({map:roofTex,bumpMap:roofTex,bumpScale:.6,color:0xffffff,roughness:.58,metalness:0,clearcoat:.28,clearcoatRoughness:.55,envMapIntensity:.8}),
- white:new THREE.MeshPhysicalMaterial({map:bodyTex,color:0xffffff,roughness:.4,metalness:0,clearcoat:.45,clearcoatRoughness:.5,envMapIntensity:.75}),
+ head:new THREE.MeshPhysicalMaterial({map:bodyTex,color:0xffffff,roughness:.28,metalness:.05,clearcoat:.55,clearcoatRoughness:.35,envMapIntensity:.95}),
+ roof:new THREE.MeshPhysicalMaterial({map:roofTex,bumpMap:canvasTex(256,256,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=105+Math.random()*45|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(Math.random()*w,Math.random()*h,1.4,1.4);}},true),bumpScale:.18,color:0xffffff,roughness:.52,metalness:.1,clearcoat:.2,clearcoatRoughness:.45,envMapIntensity:.85}),
+ white:new THREE.MeshPhysicalMaterial({map:bodyTex,color:0xffffff,roughness:.28,metalness:.05,clearcoat:.55,clearcoatRoughness:.35,envMapIntensity:.95}),
  chevron:new THREE.MeshBasicMaterial({map:faceTex('chevron')}),
  heart:new THREE.MeshBasicMaterial({map:faceTex('heart'),transparent:true,opacity:0})};
 let pivot,bodyGroup,faceGroup,chevrons,hearts,beam,shadowBlob,modelH=2,baseY=0,enterStart=performance.now();
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.glb',g=>{
+loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.glb',g=>{try{
  const root=g.scene;const byName={};root.traverse(o=>{if(o.name)(byName[o.name]??=[]).push(o);});
  const hide=n=>(byName[n]||[]).forEach(o=>o.visible=false);
  hide('REACCIONES');hide('EmotionGroup');hide('Landing Pad');
@@ -82,9 +83,7 @@ loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.gl
   const vfov=THREE.MathUtils.degToRad(30);const distH=(size.y/2)/Math.tan(vfov/2);
   const hfov=2*Math.atan(Math.tan(vfov/2)*camera.aspect);const distW=(size.x/2)/Math.tan(hfov/2);
   camera.position.set(0,size.y*.04,Math.max(distH,distW)*1.24);camera.lookAt(0,0,0);camera.updateProjectionMatrix();};
- addEventListener('resize',fit);fit();enterStart=performance.now();
- requestAnimationFrame(tick);
-});
+ addEventListener('resize',fit);new ResizeObserver(fit).observe(document.documentElement);fit();enterStart=performance.now();}catch(err){console.error('[Lemmi setup]',err);}},undefined,err=>console.error('[Lemmi load]',err));
 let tx=0,ty=0,x=0,y=0,vx=0,vy=0,last=performance.now(),flipping=false,flipStart=0,glowStart=0,landed=false;
 addEventListener('pointermove',e=>{tx=2*e.clientX/innerWidth-1;ty=1-2*e.clientY/innerHeight;});
 addEventListener('pointerleave',()=>{tx=0;ty=0;});
@@ -118,4 +117,5 @@ function tick(now){requestAnimationFrame(tick);if(!pivot)return;
  if(shadowBlob){const sc=1-Math.min(.45,Math.max(0,elev)/modelH*.3);shadowBlob.scale.set(sc,sc,1);shadowBlob.material.opacity=.55+sc*.45;}
  if(landed&&hearts){const light=.5+.5*Math.cos((now-glowStart)*2*Math.PI/1900);const b=.72+.28*light;mat.heart.color.setRGB(b,b,b);mat.heart.opacity=1;}
  renderer.render(scene,camera);}
+requestAnimationFrame(tick);
 </script></body></html>
