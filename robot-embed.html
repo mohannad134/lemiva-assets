@@ -63,10 +63,7 @@
 </head>
 <body>
 <div id="c"></div>
-<div id="ui">
-  <button id="replayBtn">إعادة العرض</button>
-  <button id="bgBtn">خلفية داكنة</button>
-</div>
+
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -689,15 +686,6 @@ function resetScenario() {
   });
 }
 
-document.getElementById('replayBtn').addEventListener('click', e => {
-  e.stopPropagation();
-  resetScenario();
-});
-document.getElementById('bgBtn').addEventListener('click', e => {
-  e.stopPropagation();
-  document.body.classList.toggle('dark');
-  e.target.textContent = document.body.classList.contains('dark') ? 'خلفية شفافة' : 'خلفية داكنة';
-});
 
 function fit() {
   const w = container.clientWidth, h = container.clientHeight;
