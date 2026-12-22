@@ -642,6 +642,8 @@ function track(ev) {
 addEventListener('pointermove', track);
 container.addEventListener('pointerdown', track);
 container.addEventListener('touchmove', ev => { if (ev.touches[0]) track(ev.touches[0]); }, { passive: true });
+addEventListener('pointerup', () => { tx = 0; ty = 0; });
+addEventListener('touchend', () => { tx = 0; ty = 0; });
 addEventListener('pointerleave', () => { tx = 0; ty = 0; });
 document.addEventListener('mouseleave', () => { tx = 0; ty = 0; });
 
