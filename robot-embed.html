@@ -7,7 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const container=document.getElementById('c');
 const scene=new THREE.Scene();scene.background=null;
 const camera=new THREE.PerspectiveCamera(32,container.clientWidth/container.clientHeight,.1,100);
-camera.position.set(1.15,.1,6.6);camera.lookAt(0,-.45,0);
+camera.position.set(1.25,.1,7.6);camera.lookAt(0,-.45,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,premultipliedAlpha:false,powerPreference:'default',failIfMajorPerformanceCaveat:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<600?1.5:2));renderer.setSize(container.clientWidth||360,container.clientHeight||420,false);
 renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -80,7 +80,7 @@ const cyanGlowTex=haloMat.map;
 let heartsMode=false,glowStart=0;
 function setEyes(hearts){heartsMode=hearts;eyeMeshes.forEach(function(e){
 e.geometry=hearts?heartGeom:chevGeom;e.material=hearts?heartMat:eyeMat;
-const sc=hearts?.6:1;e.scale.set(sc,sc,sc);});
+const sc=hearts?.55:1;e.scale.set(sc,sc,sc);});
 haloMat.map=hearts?redGlowTex:cyanGlowTex;haloMat.needsUpdate=true;
 if(hearts)glowStart=performance.now();}
 function sheenTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
@@ -129,7 +129,18 @@ addTrash(new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.58,20),bottleMat),.8
 addTrash(new THREE.Mesh(new THREE.BoxGeometry(.46,.32,.4),boxMat),-1.55,-1.6,-.1);
 addTrash(new THREE.Mesh(new THREE.TorusGeometry(.2,.06,10,20,Math.PI*1.2),peelMat),.45,-1.68,.55);
 addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.15,1),paperMat),-.35,-1.66,.6);
-trashItems.forEach(function(m,i){m.rotation.set(i*.7,i*1.1,i*.4);m.castShadow=true;});trashGroup.scale.set(1.25,1.25,1.25);trashGroup.position.y=.35;
+trashItems.forEach(function(m,i){m.rotation.set(i*.7,i*1.1,i*.4);m.castShadow=true;});
+// realistic details: can label+top, bottle cap+label, box tape
+const canLabel=new THREE.Mesh(new THREE.CylinderGeometry(.152,.152,.2,20,1,true),new THREE.MeshStandardMaterial({color:0xd43a2e,roughness:.5}));
+canLabel.position.y=0;trashItems[2].add(canLabel);
+const canTop=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.02,20),new THREE.MeshStandardMaterial({color:0xd7dde2,roughness:.25,metalness:.85}));
+canTop.position.y=.22;trashItems[2].add(canTop);
+const bottleLabel=new THREE.Mesh(new THREE.CylinderGeometry(.135,.15,.22,20,1,true),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6}));
+bottleLabel.position.y=-.05;trashItems[3].add(bottleLabel);
+const bottleCap=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.08,16),new THREE.MeshStandardMaterial({color:0x1e6fd9,roughness:.4}));
+bottleCap.position.y=.33;trashItems[3].add(bottleCap);
+const boxTape=new THREE.Mesh(new THREE.BoxGeometry(.47,.02,.1),new THREE.MeshStandardMaterial({color:0xe6d3ae,roughness:.7}));
+boxTape.position.y=.17;trashItems[4].add(boxTape);trashGroup.scale.set(1.25,1.25,1.25);trashGroup.position.y=.35;
 const clock=new THREE.Clock();
 let tx=0,ty=0,sx=0,sy=0,vx=0,vy=0,lastT=0,flipping=false,flipStart=0;
 container.style.cursor='pointer';
@@ -168,9 +179,9 @@ floorGlow.material.opacity=.42;
 trashItems.forEach(function(m,i){const q=Math.min(1,Math.max(0,p*1.25-i*.035)),e=q*q*q*(q*(q*6-15)+10);
 const home=m.userData.home,ang=e*Math.PI*3+i;
 const rad=(1-e)*Math.hypot(home.x,home.z);
-m.position.set(Math.cos(ang)*rad,home.y+( -.64-home.y)*e+Math.sin(e*Math.PI)*.35,Math.sin(ang)*rad);
+m.position.set(Math.cos(ang)*rad,home.y+(-.79-home.y)*e+Math.sin(e*Math.PI)*.3,Math.sin(ang)*rad);
 m.rotation.x+=.08;m.rotation.y+=m.userData.spin*.02;
-const sc=Math.max(.001,1-e*.92);m.scale.set(sc,sc,sc);m.visible=q<1;});}
+const sc=Math.max(.001,1-e);m.scale.set(sc,sc,sc);m.visible=q<1;});}
 else if(t<4.4){robot.visible=true;const p=(t-3.3)/1.1,e=1-Math.pow(1-p,3);
 trashGroup.visible=false;
 robot.position.y=.14+Math.sin(p*Math.PI)*.12;robot.rotation.y=-Math.PI*2*e;
@@ -205,5 +216,5 @@ heartMat.emissiveIntensity=2.6*(.45+.75*light);haloMat.opacity=.55*(.35+.65*ligh
 else{eyeMat.emissiveIntensity=1.95*pulse;haloMat.opacity=.38*pulse;}
 renderer.render(scene,camera);}
 animate();
-function fit(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;camera.aspect=w/h;const d=camera.aspect<1?7.4:6.6;camera.position.set(1.15*(d/6.6),.1,d);camera.lookAt(0,-.45,0);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}addEventListener('resize',fit);fit();
+function fit(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;camera.aspect=w/h;const d=camera.aspect<1?8.4:7.6;camera.position.set(1.25*(d/7.6),.1,d);camera.lookAt(0,-.45,0);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}addEventListener('resize',fit);fit();
 </script></body></html>
