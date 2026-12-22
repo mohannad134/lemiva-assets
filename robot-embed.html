@@ -505,9 +505,9 @@ const beamC = document.createElement('canvas');
 beamC.width = 64; beamC.height = 256;
 const bx = beamC.getContext('2d');
 const bg = bx.createLinearGradient(0, 0, 0, 256);
-bg.addColorStop(0, 'rgba(130,220,255,0.9)');
-bg.addColorStop(0.22, 'rgba(20,160,255,0.58)');
-bg.addColorStop(0.62, 'rgba(0,115,235,0.24)');
+bg.addColorStop(0, 'rgba(190,240,255,0.95)');
+bg.addColorStop(0.22, 'rgba(110,210,255,0.62)');
+bg.addColorStop(0.62, 'rgba(80,190,255,0.28)');
 bg.addColorStop(1, 'rgba(0,75,200,0)');
 bx.fillStyle = bg;
 bx.fillRect(0, 0, 64, 256);
@@ -541,6 +541,7 @@ const innerBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.52, 1.9, 40,
 innerBeam.position.set(0, -0.94, 0);
 beamGroup.add(innerBeam);
 
+const beamDotsGeo=new THREE.BufferGeometry();const bd=[];for(let i=0;i<180;i++){const y=-Math.random()*1.95;const r=0.12+(-y)*0.38*Math.sqrt(Math.random());const a=Math.random()*6.283;bd.push(Math.cos(a)*r,y,Math.sin(a)*r);}beamDotsGeo.setAttribute('position',new THREE.Float32BufferAttribute(bd,3));const beamDotsMat=new THREE.PointsMaterial({color:0xbdf3ff,size:0.035,transparent:true,opacity:0,depthWrite:false});const beamDots=new THREE.Points(beamDotsGeo,beamDotsMat);beamDots.position.y=-0.05;beamGroup.add(beamDots);
 const floorGlowMat = new THREE.MeshBasicMaterial({
   map: makeGlowTex('rgba(0,180,255,0.75)', 'rgba(0,115,240,0.3)'),
   transparent: true,
@@ -733,14 +734,14 @@ function animate() {
     beamGroup.visible = true;
     outerBeamMat.opacity = 0.62 * p;
     innerBeamMat.opacity = 0.50 * p;
-    floorGlowMat.opacity = 0.48 * p;
+    floorGlowMat.opacity = 0.48 * p; beamDotsMat.opacity=0.95*p;
   } else if (t < 3.9) {
     // 3b. Beam sucks trash realistically in spiral
     const p = (t - 2.35) / 1.55;
     robot.position.set(0, BASE_Y + Math.sin(t * 2.8) * 0.03, 0);
     outerBeamMat.opacity = 0.66 + 0.14 * Math.sin(p * Math.PI);
     innerBeamMat.opacity = 0.52 + 0.12 * Math.sin(p * Math.PI);
-    floorGlowMat.opacity = 0.5;
+    floorGlowMat.opacity = 0.5; beamDotsMat.opacity=0.95; beamDots.rotation.y=t*2.2;
     outerBeam.scale.set(1.15, 1, 1.15);
 
     trashItems.forEach(m => {
@@ -766,7 +767,7 @@ function animate() {
     const fade = 1 - p;
     outerBeamMat.opacity = 0.62 * fade;
     innerBeamMat.opacity = 0.50 * fade;
-    floorGlowMat.opacity = 0.48 * fade;
+    floorGlowMat.opacity = 0.48 * fade; beamDotsMat.opacity=0.95*fade;
     beamGroup.visible = fade > 0.01;
     eyes.scale.y = Math.max(0.08, Math.abs(Math.cos(p * Math.PI)));
   } else if (t < 5.45) {
