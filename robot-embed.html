@@ -65,8 +65,24 @@ visorGeom.center();face.add(new THREE.Mesh(visorGeom,glassMat));
 const eyes=new THREE.Group();eyes.position.set(0,-.015,.088);face.add(eyes);
 const chevGeom=new THREE.ExtrudeGeometry(chevron(),{depth:.015,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:5});chevGeom.center();
 const haloMat=new THREE.MeshBasicMaterial({map:glowTex('rgba(0,110,230,.45)','rgba(0,65,180,.16)'),transparent:true,opacity:.38,depthWrite:false,blending:THREE.AdditiveBlending});
-[-.245,.245].forEach(function(px){const e=new THREE.Mesh(chevGeom,eyeMat);e.position.x=px;eyes.add(e);
+const eyeMeshes=[];
+[-.245,.245].forEach(function(px){const e=new THREE.Mesh(chevGeom,eyeMat);e.position.x=px;eyes.add(e);eyeMeshes.push(e);
 const halo=new THREE.Mesh(new THREE.PlaneGeometry(.55,.4),haloMat);halo.position.set(px,0,-.01);eyes.add(halo);});
+function heartShape(){const s=new THREE.Shape(),x=0,y=-.04;
+s.moveTo(x,y-.12);s.bezierCurveTo(x-.22,y+.02,x-.24,y+.22,x-.11,y+.24);
+s.bezierCurveTo(x-.04,y+.25,x,y+.19,x,y+.15);s.bezierCurveTo(x,y+.19,x+.04,y+.25,x+.11,y+.24);
+s.bezierCurveTo(x+.24,y+.22,x+.22,y+.02,x,y-.12);return s;}
+const heartGeom=new THREE.ExtrudeGeometry(heartShape(),{depth:.015,bevelEnabled:true,bevelThickness:.006,bevelSize:.005,bevelSegments:6});
+heartGeom.center();
+const heartMat=new THREE.MeshStandardMaterial({color:0xff3b5c,emissive:0xff1e42,emissiveIntensity:2.6,roughness:.16});
+const redGlowTex=glowTex('rgba(255,59,92,.72)','rgba(255,30,66,.25)');
+const cyanGlowTex=haloMat.map;
+let heartsMode=false,glowStart=0;
+function setEyes(hearts){heartsMode=hearts;eyeMeshes.forEach(function(e){
+e.geometry=hearts?heartGeom:chevGeom;e.material=hearts?heartMat:eyeMat;
+const sc=hearts?1.15:1;e.scale.set(sc,sc,sc);});
+haloMat.map=hearts?redGlowTex:cyanGlowTex;haloMat.needsUpdate=true;
+if(hearts)glowStart=performance.now();}
 function sheenTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
 const g=x.createLinearGradient(0,0,512*.72,256*.78);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.28,'rgba(235,246,255,.35)');
 g.addColorStop(.58,'rgba(210,235,255,.08)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,512,256);
@@ -96,6 +112,17 @@ const floorGlow=new THREE.Mesh(new THREE.PlaneGeometry(2.25,2.25),
 new THREE.MeshBasicMaterial({map:glowTex('rgba(0,174,255,.72)','rgba(0,110,235,.28)'),transparent:true,opacity:.42,depthWrite:false,blending:THREE.NormalBlending,side:THREE.DoubleSide}));
 floorGlow.rotation.x=-Math.PI/2;floorGlow.position.set(0,-1.98,0);beamGroup.add(floorGlow);
 const clock=new THREE.Clock();
+let tx=0,ty=0,sx=0,sy=0,vx=0,vy=0,lastT=0,flipping=false,flipStart=0;
+container.style.cursor='pointer';
+addEventListener('pointermove',function(ev){tx=2*ev.clientX/innerWidth-1;ty=1-2*ev.clientY/innerHeight;});
+addEventListener('pointerleave',function(){tx=0;ty=0;});
+container.addEventListener('click',function(){
+if(clock.getElapsedTime()<2.2||flipping)return;
+flipping=true;flipStart=clock.getElapsedTime();setEyes(false);});
+const FLIP_KEYS=[[0,0,0,0,0],[.14,32,0,1,-1],[.50,710,3,20,-9],[1,285,7,112,-26],[1.5,200,21,216,18],[1.8,245,100,246,12],[2,332,180,280,4],[2.18,660,254,314,0],[2.5,1000,359,358,-1],[2.61,1007,360,360,0],[3,715,360,360,0],[3.48,0,360,360,0]];
+function flipAt(ft){let i=0;while(i<FLIP_KEYS.length-2&&ft>FLIP_KEYS[i+1][0])i++;
+const a=FLIP_KEYS[i],b=FLIP_KEYS[i+1],u=Math.min(1,Math.max(0,(ft-a[0])/(b[0]-a[0])));
+const e=u*u*(3-2*u);return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e,a[3]+(b[3]-a[3])*e,a[4]+(b[4]-a[4])*e];}
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();
 const ENTRANCE=2.2;
 if(t<ENTRANCE){const p=Math.min(1,t/ENTRANCE),e=1-Math.pow(1-p,3);
@@ -104,9 +131,27 @@ robot.rotation.x=0;robot.rotation.z=0;
 const fade=p<.72?1:Math.max(0,1-(p-.72)/.28);
 outerBeam.material.opacity=.34*fade;innerBeam.material.opacity=.28*fade;floorGlow.material.opacity=.42*fade;
 beamGroup.visible=fade>0;
-}else{beamGroup.visible=false;robot.rotation.y=0;
-robot.position.y=Math.sin(t*1.9)*.06+.14;robot.rotation.x=Math.sin(t*.9)*.025;robot.rotation.z=Math.cos(t*.75)*.02;}
-const pulse=.94+Math.sin(t*2.5)*.06;eyeMat.emissiveIntensity=1.85*pulse;haloMat.opacity=.38*pulse;
+}else{beamGroup.visible=false;
+const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
+const gx=flipping?0:tx,gy=flipping?0:ty,w=16,k=Math.exp(-w*dt);
+const dx=gx-sx,dy=gy-sy,bx2=vx-w*dx,by2=vy-w*dy;
+sx=gx+(-dx-bx2*dt)*k;sy=gy+(-dy-by2*dt)*k;
+vx=(vx-w*bx2*dt)*k;vy=(vy-w*by2*dt)*k;
+const D=Math.PI/180;
+if(flipping){const ft=t-flipStart;
+if(ft>=3.48){flipping=false;setEyes(true);
+robot.position.y=.14;robot.rotation.set(0,0,0);}
+else{const f=flipAt(ft);
+robot.position.y=.14+f[0]/1007*.85;
+robot.rotation.x=(f[1]-32*sy)*D;robot.rotation.y=(f[2]+60*sx)*D;robot.rotation.z=(f[3]-4*sx)*D;}}
+else{robot.position.y=Math.sin(t*1.9)*.06+.14;
+robot.rotation.x=-32*sy*D+Math.sin(t*.9)*.025;
+robot.rotation.y=60*sx*D;
+robot.rotation.z=-4*sx*D+Math.cos(t*.75)*.02;}}
+const pulse=.94+Math.sin(t*2.5)*.06;
+if(heartsMode){const light=.5+.5*Math.cos((performance.now()-glowStart)*2*Math.PI/1900);
+heartMat.emissiveIntensity=2.6*(.72+.28*light);haloMat.opacity=.52*(.72+.28*light);}
+else{eyeMat.emissiveIntensity=1.95*pulse;haloMat.opacity=.38*pulse;}
 renderer.render(scene,camera);}
 animate();
 function fit(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;camera.aspect=w/h;const d=camera.aspect<1?7.4:6.6;camera.position.set(1.15*(d/6.6),.1,d);camera.lookAt(0,-.45,0);camera.updateProjectionMatrix();renderer.setSize(w,h);}addEventListener('resize',fit);fit();
