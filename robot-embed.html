@@ -192,9 +192,9 @@ robot.position.y=.14;robot.rotation.set(0,0,0);}
 else{const f=flipAt(ft);
 robot.position.y=-.08+f[0]/1007*.68;
 robot.rotation.x=(f[1]-32*sy)*D;robot.rotation.y=(f[2]+60*sx)*D;robot.rotation.z=(f[3]-4*sx)*D;}}
-else{robot.position.y=Math.sin(t*.9)*.07+Math.sin(t*.53+1.2)*.035-.28;robot.position.x=Math.sin(t*.22)*.28;
+else{robot.position.y=Math.sin(t*.9)*.07+Math.sin(t*.53+1.2)*.035-.28;robot.position.x=Math.sin(t*.3)*.55;
 robot.rotation.x=-32*sy*D+Math.sin(t*.45)*.015;
-robot.rotation.y=60*sx*D+Math.sin(t*.22+1.57)*.18;
+robot.rotation.y=60*sx*D+Math.sin(t*.3)*6.28;
 robot.rotation.z=-4*sx*D+Math.cos(t*.5)*.012+Math.sin(t*.33)*.006;}}
 const pulse=.94+Math.sin(t*2.5)*.06;
 if(heartsMode){const light=.5+.5*Math.cos((performance.now()-glowStart)*2*Math.PI/1900);
