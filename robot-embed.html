@@ -35,11 +35,11 @@ s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticC
 function chevron(){const s=new THREE.Shape(),w=.21,h=.145,t=.078;
 s.moveTo(-w,-h*.55);s.lineTo(-.01,h*.92);s.quadraticCurveTo(0,h*1.02,.01,h*.92);s.lineTo(w,-h*.55);
 s.lineTo(w-t*.85,-h*.82);s.lineTo(0,h*.26);s.lineTo(-(w-t*.85),-h*.82);s.closePath();return s;}
-const bodyTex=grain(4,15,176,false),roofTex=grain(6,32,215,true);
-const bodyMat=new THREE.MeshPhysicalMaterial({color:0xf4f6fa,roughness:.66,clearcoat:.06,clearcoatRoughness:.5,bumpMap:bodyTex.bumpMap,bumpScale:.0035,roughnessMap:bodyTex.roughnessMap,envMapIntensity:.55});
-const roofMat=new THREE.MeshPhysicalMaterial({color:0x162642,roughness:.84,metalness:.02,sheen:.35,sheenRoughness:.88,sheenColor:new THREE.Color(0x4b58c8),bumpMap:roofTex.bumpMap,bumpScale:.013,roughnessMap:roofTex.roughnessMap,envMapIntensity:.65});
-const glassMat=new THREE.MeshPhysicalMaterial({color:0x04070e,roughness:.04,metalness:.08,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:2.25});
-const eyeMat=new THREE.MeshStandardMaterial({color:0x0077e6,emissive:0x0044b3,emissiveIntensity:1.85,roughness:.2});
+const bodyTex=grain(4,12,170,false),roofTex=grain(6,28,214,true);
+const bodyMat=new THREE.MeshPhysicalMaterial({color:0xf4f6fa,roughness:.62,metalness:0,clearcoat:.14,clearcoatRoughness:.36,bumpMap:bodyTex.bumpMap,bumpScale:.0028,roughnessMap:bodyTex.roughnessMap,envMapIntensity:.68});
+const roofMat=new THREE.MeshPhysicalMaterial({color:0x162642,roughness:.85,metalness:.02,sheen:.42,sheenRoughness:.82,sheenColor:new THREE.Color(0x2d436e),bumpMap:roofTex.bumpMap,bumpScale:.014,roughnessMap:roofTex.roughnessMap,envMapIntensity:.72});
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x04070e,roughness:.04,metalness:.08,clearcoat:1,clearcoatRoughness:.025,reflectivity:1,ior:1.52,envMapIntensity:2.25});
+const eyeMat=new THREE.MeshStandardMaterial({color:0x0077e6,emissive:0x0044b3,emissiveIntensity:1.95,roughness:.18});
 const robot=new THREE.Group();scene.add(robot);
 const bw=.86,bhBottom=-.66,bhEave=.32,bhPeak=.96;
 const bs=new THREE.Shape();bs.moveTo(-bw+.08,bhBottom);bs.lineTo(bw-.08,bhBottom);bs.quadraticCurveTo(bw,bhBottom,bw,bhBottom+.08);
@@ -73,7 +73,7 @@ g.addColorStop(.58,'rgba(210,235,255,.08)');g.addColorStop(1,'rgba(255,255,255,0
 const r=x.createRadialGradient(512*.12,256*.16,4,512*.12,256*.16,512*.42);r.addColorStop(0,'rgba(255,255,255,.65)');
 r.addColorStop(.45,'rgba(220,240,255,.16)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,512,256);
 return new THREE.CanvasTexture(c);}
-const sheen=new THREE.Mesh(new THREE.PlaneGeometry(1.04,.52),new THREE.MeshBasicMaterial({map:sheenTex(),transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending}));
+const sheen=new THREE.Mesh(new THREE.PlaneGeometry(1.02,.48),new THREE.MeshBasicMaterial({map:sheenTex(),transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending}));
 sheen.position.set(-.02,.02,.118);face.add(sheen);
 const dot=new THREE.Mesh(new THREE.PlaneGeometry(.18,.12),new THREE.MeshBasicMaterial({map:glowTex('rgba(255,255,255,.55)','rgba(210,235,255,.12)'),transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending}));
 dot.position.set(.42,.19,.118);face.add(dot);
