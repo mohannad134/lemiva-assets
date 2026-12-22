@@ -80,7 +80,7 @@ const cyanGlowTex=haloMat.map;
 let heartsMode=false,glowStart=0;
 function setEyes(hearts){heartsMode=hearts;eyeMeshes.forEach(function(e){
 e.geometry=hearts?heartGeom:chevGeom;e.material=hearts?heartMat:eyeMat;
-const sc=hearts?.55:1;e.scale.set(sc,sc,sc);});
+const sc=hearts?.9:1;e.scale.set(sc,sc,sc);});
 haloMat.map=hearts?redGlowTex:cyanGlowTex;haloMat.needsUpdate=true;
 if(hearts)glowStart=performance.now();}
 function sheenTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
