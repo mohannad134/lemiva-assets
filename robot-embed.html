@@ -33,25 +33,44 @@ const bodyTex=canvasTex(512,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h
  for(let i=0;i<2600;i++){x.fillStyle='rgba(120,135,160,'+(Math.random()*.03)+')';x.fillRect(Math.random()*w,Math.random()*h,8,1);}});
 const chimmTex=canvasTex(256,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ece9e2');g.addColorStop(.6,'#dad6cd');g.addColorStop(1,'#c2bec0');x.fillStyle=g;x.fillRect(0,0,w,h);});
 function faceTex(kind){return canvasTex(1024,580,(x,w,h)=>{
- const g=x.createRadialGradient(w*.5,h*.38,60,w*.5,h*.5,w*.72);g.addColorStop(0,'#0a1a33');g.addColorStop(.55,'#030914');g.addColorStop(1,'#000208');
+ const g=x.createRadialGradient(w*.5,h*.34,35,w*.5,h*.34,w*.68);
+ g.addColorStop(0,'#071226');g.addColorStop(.38,'#030711');g.addColorStop(.76,'#010308');g.addColorStop(1,'#000104');
  x.fillStyle=g;x.fillRect(0,0,w,h);
- x.strokeStyle='#0e2554';x.lineWidth=24;x.strokeRect(14,14,w-28,h-28);
- x.save();x.globalAlpha=.30;x.fillStyle='#cfe6ff';
- x.beginPath();x.moveTo(70,h);x.lineTo(210,0);x.lineTo(300,0);x.lineTo(190,h);x.closePath();x.fill();
- x.globalAlpha=.16;x.beginPath();x.moveTo(w-190,h);x.lineTo(w-90,0);x.lineTo(w-30,0);x.lineTo(w-110,h);x.closePath();x.fill();x.restore();
- if(kind==='chevron'){x.strokeStyle='#00c2ff';x.lineWidth=58;x.lineCap='round';x.lineJoin='round';x.shadowColor='#00b7ff';x.shadowBlur=34;
-  for(const cx of [310,714]){x.beginPath();x.moveTo(cx-118,392);x.lineTo(cx,248);x.lineTo(cx+118,392);x.stroke();
-   x.shadowBlur=10;x.strokeStyle='#8fe6ff';x.lineWidth=20;x.beginPath();x.moveTo(cx-118,392);x.lineTo(cx,248);x.lineTo(cx+118,392);x.stroke();x.strokeStyle='#00c2ff';x.lineWidth=58;}}
- else{x.fillStyle='#ff2038';x.shadowColor='#ff2038';x.shadowBlur=36;
-  for(const cx of [310,714]){x.beginPath();x.moveTo(cx,438);x.bezierCurveTo(cx-196,302,cx-152,124,cx,226);x.bezierCurveTo(cx+152,124,cx+196,302,cx,438);x.fill();}}
+ const glaze=x.createLinearGradient(0,0,0,h);
+ glaze.addColorStop(0,'rgba(165,205,255,.14)');glaze.addColorStop(.22,'rgba(20,42,82,.04)');glaze.addColorStop(.62,'rgba(0,0,0,0)');glaze.addColorStop(1,'rgba(6,14,34,.28)');
+ x.fillStyle=glaze;x.fillRect(0,0,w,h);
+ function rr(a,b,c,d,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+c,b,a+c,b+d,r);x.arcTo(a+c,b+d,a,b+d,r);x.arcTo(a,b+d,a,b,r);x.arcTo(a,b,a+c,b,r);x.closePath();}
+ x.save();rr(24,24,w-48,h-48,68);x.clip();
+ const sg=x.createLinearGradient(0,0,0,h);sg.addColorStop(0,'rgba(235,246,255,.36)');sg.addColorStop(1,'rgba(180,215,255,.08)');
+ x.fillStyle=sg;x.beginPath();x.moveTo(34,h);x.lineTo(185,0);x.lineTo(295,0);x.lineTo(162,h);x.closePath();x.fill();
+ x.globalAlpha=.11;x.fillStyle='#eaf4ff';x.beginPath();x.moveTo(198,h);x.lineTo(318,0);x.lineTo(344,0);x.lineTo(224,h);x.closePath();x.fill();
+ x.globalAlpha=.15;x.beginPath();x.moveTo(w-195,h);x.lineTo(w-96,0);x.lineTo(w-42,0);x.lineTo(w-132,h);x.closePath();x.fill();
+ x.restore();x.globalAlpha=1;
+ rr(10,10,w-20,h-20,78);x.strokeStyle='#0c2352';x.lineWidth=28;x.stroke();
+ rr(26,26,w-52,h-52,66);x.strokeStyle='rgba(130,185,255,.22)';x.lineWidth=5;x.stroke();
+ if(kind==='chevron'){x.lineCap='round';x.lineJoin='round';
+  for(const cx of [312,712]){
+   x.shadowBlur=0;x.strokeStyle='rgba(0,194,255,.24)';x.lineWidth=128;
+   x.beginPath();x.moveTo(cx-116,390);x.lineTo(cx,246);x.lineTo(cx+116,390);x.stroke();
+   x.shadowColor='#00a8ff';x.shadowBlur=28;x.strokeStyle='#00c6ff';x.lineWidth=54;
+   x.beginPath();x.moveTo(cx-116,390);x.lineTo(cx,246);x.lineTo(cx+116,390);x.stroke();
+   x.shadowBlur=0;x.strokeStyle='#b8f5ff';x.lineWidth=18;
+   x.beginPath();x.moveTo(cx-116,390);x.lineTo(cx,246);x.lineTo(cx+116,390);x.stroke();}}
+ else{for(const cx of [312,712]){
+   x.fillStyle='rgba(255,32,56,.26)';x.shadowColor='#ff2038';x.shadowBlur=34;
+   x.beginPath();x.moveTo(cx,452);x.bezierCurveTo(cx-212,308,cx-166,112,cx,232);x.bezierCurveTo(cx+166,112,cx+212,308,cx,452);x.fill();
+   x.shadowBlur=0;x.fillStyle='#ff2038';
+   x.beginPath();x.moveTo(cx,438);x.bezierCurveTo(cx-196,302,cx-152,124,cx,226);x.bezierCurveTo(cx+152,124,cx+196,302,cx,438);x.fill();
+   x.fillStyle='rgba(255,175,185,.22)';
+   x.beginPath();x.moveTo(cx-16,420);x.bezierCurveTo(cx-190,292,cx-150,130,cx-16,214);x.bezierCurveTo(cx+120,130,cx+160,292,cx-16,420);x.fill();}}
 });}
 const mat={
  head:new THREE.MeshPhysicalMaterial({map:bodyTex,color:0xffffff,roughness:.38,metalness:0,clearcoat:.36,clearcoatRoughness:.40,sheen:.18,sheenRoughness:.72,sheenColor:new THREE.Color(0xd8dfef),envMapIntensity:.52}),
  roof:new THREE.MeshPhysicalMaterial({map:roofTex,bumpMap:canvasTex(256,256,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=105+Math.random()*45|0;x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(Math.random()*w,Math.random()*h,1.4,1.4);}},true),bumpScale:.12,color:0xffffff,roughness:.60,metalness:.03,clearcoat:.18,clearcoatRoughness:.52,envMapIntensity:.50}),
  white:new THREE.MeshPhysicalMaterial({map:chimmTex,color:0xffffff,roughness:.54,metalness:0,clearcoat:.14,clearcoatRoughness:.55,envMapIntensity:.45}),
  sphere:new THREE.MeshStandardMaterial({color:0xedeff4,roughness:.56,metalness:0,envMapIntensity:.42}),
- chevron:new THREE.MeshBasicMaterial({map:faceTex('chevron')}),
- heart:new THREE.MeshBasicMaterial({map:faceTex('heart'),transparent:true,opacity:0})};
+ chevron:new THREE.MeshBasicMaterial({map:faceTex('chevron'),toneMapped:false}),
+ heart:new THREE.MeshBasicMaterial({map:faceTex('heart'),transparent:true,opacity:0,toneMapped:false})};
 let pivot,bodyGroup,faceGroup,chevrons,hearts,beam,shadowBlob,modelH=2,baseY=0,enterStart=performance.now();
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.glb',g=>{try{
@@ -78,10 +97,10 @@ loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.gl
  shadowBlob=new THREE.Mesh(new THREE.PlaneGeometry(size.x*1.18,size.x*.38),new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false}));
  shadowBlob.rotation.x=-Math.PI/2;shadowBlob.position.y=-size.y*.56;scene.add(shadowBlob);
  // entrance beam from underneath
- const beamTex=canvasTex(64,256,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(22,118,220,0)');g.addColorStop(.35,'rgba(30,130,230,.32)');g.addColorStop(.82,'rgba(44,152,245,.72)');g.addColorStop(1,'rgba(96,190,255,.92)');x.fillStyle=g;x.fillRect(0,0,w,h);});
+ const beamTex=canvasTex(64,256,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(24,110,215,0)');g.addColorStop(.30,'rgba(28,126,235,.14)');g.addColorStop(.78,'rgba(46,152,245,.44)');g.addColorStop(1,'rgba(110,198,255,.65)');x.fillStyle=g;x.fillRect(0,0,w,h);});
  const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,blending:THREE.NormalBlending});
- beam=new THREE.Mesh(new THREE.ConeGeometry(size.x*.34,size.y*.85,48,1,true),beamMat);
- beam.rotation.x=Math.PI;beam.position.y=-size.y*.86;scene.add(beam);
+ beam=new THREE.Mesh(new THREE.ConeGeometry(size.x*.30,size.y*.78,40,1,true),beamMat);
+ beam.rotation.x=Math.PI;beam.position.y=-size.y*.80;scene.add(beam);
  const fit=()=>{const w=innerWidth,h=innerHeight;if(!w||!h)return;renderer.setSize(w,h,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';camera.aspect=w/h;
   const vfov=THREE.MathUtils.degToRad(28);const distH=(size.y/2)/Math.tan(vfov/2);
   const hfov=2*Math.atan(Math.tan(vfov/2)*camera.aspect);const distW=(size.x/2)/Math.tan(hfov/2);
@@ -108,9 +127,9 @@ function tick(now){requestAnimationFrame(tick);if(!pivot)return;
  let pitch=-32*y,yaw=60*x,bank=-4*x,elev=0;
  // entrance: spin in with beam from underneath, first ~2.2s
  const et=(now-enterStart)/1000;
- if(et<2.2){const u=Math.min(1,et/2.2),e=1-Math.pow(1-u,3);
-  yaw+=(1-e)*-360;elev+=(1-e)*-modelH*.28;
-  if(beam)beam.material.opacity=.26*Math.sin(Math.PI*Math.min(1,et/2.2));}
+ if(et<2.0){const u=Math.min(1,et/2.0),e=1-Math.pow(1-u,3);
+  yaw+=(1-e)*-360;elev+=(1-e)*-modelH*.24;
+  if(beam)beam.material.opacity=.24*Math.sin(Math.PI*u);}
  else if(beam)beam.material.opacity=0;
  if(flipping){const ft=(now-flipStart)/1000;
   if(ft>=3.48){flipping=false;landed=true;glowStart=now;setEyes(true);}
