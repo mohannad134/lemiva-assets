@@ -746,14 +746,14 @@ function animate() {
     robot.rotation.set(0, 0, 0);
     beamGroup.visible = true;
     outerBeamMat.opacity = 0;
-    innerBeamMat.opacity = 0.45 * p;
+    innerBeamMat.opacity = 0.25 * p;
     floorGlowMat.opacity = 0.48 * p; beamDotsMat.opacity=0.95*p;
   } else if (t < 3.9) {
     // 3b. Beam sucks trash realistically in spiral
     const p = (t - 2.35) / 1.55;
     robot.position.set(0, BASE_Y + Math.sin(t * 2.8) * 0.03, 0);
     outerBeamMat.opacity = 0;
-    innerBeamMat.opacity = 0.48 + 0.08 * Math.sin(p * Math.PI);
+    innerBeamMat.opacity = 0.28 + 0.06 * Math.sin(p * Math.PI);
     floorGlowMat.opacity = 0.5; beamDotsMat.opacity=0.95; beamDots.rotation.y=t*2.2;
     outerBeam.scale.set(1.15, 1, 1.15);
 
@@ -779,7 +779,7 @@ function animate() {
     trashGroup.visible = false;
     const fade = 1 - p;
     outerBeamMat.opacity = 0;
-    innerBeamMat.opacity = 0.45 * fade;
+    innerBeamMat.opacity = 0.25 * fade;
     floorGlowMat.opacity = 0.48 * fade; beamDotsMat.opacity=0.95*fade;
     beamGroup.visible = fade > 0.01;
     eyes.scale.y = Math.max(0.08, Math.abs(Math.cos(p * Math.PI)));
