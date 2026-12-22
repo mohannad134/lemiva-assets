@@ -9,7 +9,7 @@ const scene=new THREE.Scene();scene.background=null;
 const camera=new THREE.PerspectiveCamera(32,container.clientWidth/container.clientHeight,.1,100);
 camera.position.set(1.15,.1,6.6);camera.lookAt(0,-.45,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,premultipliedAlpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth,container.clientHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth||360,container.clientHeight||420,false);
 renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -150,7 +150,10 @@ if((next[c]-b[c])*(b[c]-a[c])<=0)m1=0;
 const u2=u*u,u3=u2*u;
 out.push((2*u3-3*u2+1)*a[c]+(u3-2*u2+u)*dt*m0+(-2*u3+3*u2)*b[c]+(u3-u2)*dt*m1);}
 return out;}
+let lastW=0,lastH=0;
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();
+const cw=container.clientWidth,ch=container.clientHeight;
+if(cw&&ch&&(cw!==lastW||ch!==lastH)){lastW=cw;lastH=ch;fit();}
 const ENTRANCE=5.5;
 if(t<ENTRANCE){
 if(t<.9){robot.visible=false;beamGroup.visible=false;trashGroup.visible=true;robot.position.y=-.9;}
@@ -202,5 +205,5 @@ heartMat.emissiveIntensity=2.6*(.45+.75*light);haloMat.opacity=.55*(.35+.65*ligh
 else{eyeMat.emissiveIntensity=1.95*pulse;haloMat.opacity=.38*pulse;}
 renderer.render(scene,camera);}
 animate();
-function fit(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;camera.aspect=w/h;const d=camera.aspect<1?7.4:6.6;camera.position.set(1.15*(d/6.6),.1,d);camera.lookAt(0,-.45,0);camera.updateProjectionMatrix();renderer.setSize(w,h);}addEventListener('resize',fit);fit();
+function fit(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;camera.aspect=w/h;const d=camera.aspect<1?7.4:6.6;camera.position.set(1.15*(d/6.6),.1,d);camera.lookAt(0,-.45,0);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}addEventListener('resize',fit);fit();
 </script></body></html>
