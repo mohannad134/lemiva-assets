@@ -117,18 +117,18 @@ const trashGroup=new THREE.Group();scene.add(trashGroup);
 const trashItems=[];
 function addTrash(mesh,x,y,z){mesh.position.set(x,y,z);mesh.userData.home=new THREE.Vector3(x,y,z);
 mesh.userData.spin=(Math.random()-.5)*6;trashGroup.add(mesh);trashItems.push(mesh);}
-const paperMat=new THREE.MeshStandardMaterial({color:0xf2f0e9,roughness:.9});
-const canMat=new THREE.MeshStandardMaterial({color:0xb9c4cc,roughness:.35,metalness:.7});
-const bottleMat=new THREE.MeshPhysicalMaterial({color:0x7fc8e8,roughness:.15,transparent:true,opacity:.75});
-const boxMat=new THREE.MeshStandardMaterial({color:0xc9a06a,roughness:.85});
-const peelMat=new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.7});
-addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.16,1),paperMat),-1.25,-1.55,.25);
-addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.13,1),paperMat),1.15,-1.62,.35);
-addTrash(new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.3,20),canMat),-.82,-1.58,.45);
-addTrash(new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.42,20),bottleMat),.88,-1.52,.2);
-addTrash(new THREE.Mesh(new THREE.BoxGeometry(.34,.24,.3),boxMat),-1.55,-1.6,-.1);
-addTrash(new THREE.Mesh(new THREE.TorusGeometry(.15,.045,10,20,Math.PI*1.2),peelMat),.45,-1.68,.55);
-addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.11,1),paperMat),-.35,-1.66,.6);
+const paperMat=new THREE.MeshStandardMaterial({color:0xe8e2d4,roughness:.9});
+const canMat=new THREE.MeshStandardMaterial({color:0x8fa3b0,roughness:.3,metalness:.7});
+const bottleMat=new THREE.MeshPhysicalMaterial({color:0x2fa8d8,roughness:.15,transparent:true,opacity:.75});
+const boxMat=new THREE.MeshStandardMaterial({color:0xb57f3e,roughness:.85});
+const peelMat=new THREE.MeshStandardMaterial({color:0xffb800,roughness:.7});
+addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.22,1),paperMat),-1.25,-1.55,.25);
+addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.18,1),paperMat),1.15,-1.62,.35);
+addTrash(new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.42,20),canMat),-.82,-1.58,.45);
+addTrash(new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.58,20),bottleMat),.88,-1.52,.2);
+addTrash(new THREE.Mesh(new THREE.BoxGeometry(.46,.32,.4),boxMat),-1.55,-1.6,-.1);
+addTrash(new THREE.Mesh(new THREE.TorusGeometry(.2,.06,10,20,Math.PI*1.2),peelMat),.45,-1.68,.55);
+addTrash(new THREE.Mesh(new THREE.IcosahedronGeometry(.15,1),paperMat),-.35,-1.66,.6);
 trashItems.forEach(function(m,i){m.rotation.set(i*.7,i*1.1,i*.4);});
 const clock=new THREE.Clock();
 let tx=0,ty=0,sx=0,sy=0,vx=0,vy=0,lastT=0,flipping=false,flipStart=0;
@@ -153,7 +153,7 @@ robot.position.y=.14+Math.sin(t*3)*.03;robot.rotation.y=0;beamGroup.visible=true
 outerBeam.material.opacity=.34+.18*Math.sin(p*Math.PI);
 innerBeam.material.opacity=.28+.16*Math.sin(p*Math.PI);
 floorGlow.material.opacity=.42;
-trashItems.forEach(function(m,i){const q=Math.min(1,Math.max(0,p*1.25-i*.035)),e=q*q*(3-2*q);
+trashItems.forEach(function(m,i){const q=Math.min(1,Math.max(0,p*1.25-i*.035)),e=q*q*q*(q*(q*6-15)+10);
 const home=m.userData.home,ang=e*Math.PI*3+i;
 const rad=(1-e)*Math.hypot(home.x,home.z);
 m.position.set(Math.cos(ang)*rad,home.y+( -.64-home.y)*e+Math.sin(e*Math.PI)*.35,Math.sin(ang)*rad);
@@ -183,10 +183,10 @@ robot.position.y=.14;robot.rotation.set(0,0,0);}
 else{const f=flipAt(ft);
 robot.position.y=.14+f[0]/1007*.85;
 robot.rotation.x=(f[1]-32*sy)*D;robot.rotation.y=(f[2]+60*sx)*D;robot.rotation.z=(f[3]-4*sx)*D;}}
-else{robot.position.y=Math.sin(t*1.9)*.06+.14;
-robot.rotation.x=-32*sy*D+Math.sin(t*.9)*.025;
+else{robot.position.y=Math.sin(t*1.25)*.07+.14;
+robot.rotation.x=-32*sy*D+Math.sin(t*.6)*.02;
 robot.rotation.y=60*sx*D;
-robot.rotation.z=-4*sx*D+Math.cos(t*.75)*.02;}}
+robot.rotation.z=-4*sx*D+Math.cos(t*.5)*.016;}}
 const pulse=.94+Math.sin(t*2.5)*.06;
 if(heartsMode){const light=.5+.5*Math.cos((performance.now()-glowStart)*2*Math.PI/1900);
 heartMat.emissiveIntensity=2.6*(.45+.75*light);haloMat.opacity=.55*(.35+.65*light);}
