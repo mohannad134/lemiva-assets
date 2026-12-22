@@ -52,21 +52,13 @@
       transform: translateY(-1px);
     }
   </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
+  
 </head>
 <body>
 <div id="c"></div>
 
-<script type="module">
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+<script>
+(async()=>{const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");const {RoomEnvironment}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js");
 
 const container = document.getElementById('c');
 const scene = new THREE.Scene();
@@ -854,7 +846,7 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-animate();
+animate();})();
 </script>
 </body>
 </html>
