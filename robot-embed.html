@@ -80,7 +80,7 @@ const cyanGlowTex=haloMat.map;
 let heartsMode=false,glowStart=0;
 function setEyes(hearts){heartsMode=hearts;eyeMeshes.forEach(function(e){
 e.geometry=hearts?heartGeom:chevGeom;e.material=hearts?heartMat:eyeMat;
-const sc=hearts?1.15:1;e.scale.set(sc,sc,sc);});
+const sc=hearts?.85:1;e.scale.set(sc,sc,sc);});
 haloMat.map=hearts?redGlowTex:cyanGlowTex;haloMat.needsUpdate=true;
 if(hearts)glowStart=performance.now();}
 function sheenTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
@@ -189,7 +189,7 @@ robot.rotation.y=60*sx*D;
 robot.rotation.z=-4*sx*D+Math.cos(t*.75)*.02;}}
 const pulse=.94+Math.sin(t*2.5)*.06;
 if(heartsMode){const light=.5+.5*Math.cos((performance.now()-glowStart)*2*Math.PI/1900);
-heartMat.emissiveIntensity=2.6*(.72+.28*light);haloMat.opacity=.52*(.72+.28*light);}
+heartMat.emissiveIntensity=2.6*(.45+.75*light);haloMat.opacity=.55*(.35+.65*light);}
 else{eyeMat.emissiveIntensity=1.95*pulse;haloMat.opacity=.38*pulse;}
 renderer.render(scene,camera);}
 animate();
