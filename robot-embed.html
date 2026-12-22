@@ -71,7 +71,7 @@ const mat={
  sphere:new THREE.MeshStandardMaterial({color:0xf4f5f8,roughness:.54,metalness:0,envMapIntensity:.48}),
  chevron:new THREE.MeshBasicMaterial({map:faceTex('chevron'),toneMapped:false}),
  heart:new THREE.MeshBasicMaterial({map:faceTex('heart'),transparent:true,opacity:0,toneMapped:false})};
-let pivot,bodyGroup,faceGroup,chevrons,hearts,beam,shadowBlob,modelH=2,baseY=0,enterStart=performance.now();
+let pivot,bodyGroup,faceGroup,chevrons,hearts,beam,beamGlow,beamLight,shadowBlob,modelH=2,baseY=0,enterStart=performance.now();
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.glb',g=>{try{
  const root=g.scene;const byName={};root.traverse(o=>{if(o.name)(byName[o.name]??=[]).push(o);});
@@ -97,10 +97,14 @@ loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.gl
  shadowBlob=new THREE.Mesh(new THREE.PlaneGeometry(size.x*1.12,size.x*.34),new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false}));
  shadowBlob.rotation.x=-Math.PI/2;shadowBlob.position.y=-size.y*.60;scene.add(shadowBlob);
  // entrance beam from underneath
- const beamTex=canvasTex(64,256,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(24,110,215,0)');g.addColorStop(.30,'rgba(28,126,235,.14)');g.addColorStop(.78,'rgba(46,152,245,.44)');g.addColorStop(1,'rgba(110,198,255,.65)');x.fillStyle=g;x.fillRect(0,0,w,h);});
+ const beamTex=canvasTex(64,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(150,220,255,.95)');g.addColorStop(.18,'rgba(80,180,255,.62)');g.addColorStop(.55,'rgba(40,140,245,.30)');g.addColorStop(1,'rgba(24,110,215,0)');x.fillStyle=g;x.fillRect(0,0,w,h);});
  const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,blending:THREE.NormalBlending});
- beam=new THREE.Mesh(new THREE.ConeGeometry(size.x*.30,size.y*.78,40,1,true),beamMat);
- beam.rotation.x=Math.PI;beam.position.y=-size.y*.80;scene.add(beam);
+ beam=new THREE.Mesh(new THREE.ConeGeometry(size.x*.30,size.y*.72,48,1,true),beamMat);
+ beam.position.y=-size.y*.48-size.y*.36;pivot.add(beam);
+ const glowTex=canvasTex(256,256,(x,w,h)=>{const g=x.createRadialGradient(128,128,4,128,128,126);g.addColorStop(0,'rgba(210,245,255,.95)');g.addColorStop(.35,'rgba(90,200,255,.55)');g.addColorStop(1,'rgba(40,140,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h);});
+ beamGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,depthWrite:false,blending:THREE.NormalBlending}));beamGlow.scale.set(size.x*.72,size.x*.72,1);
+ beamGlow.position.y=-size.y*.48;pivot.add(beamGlow);
+ beamLight=new THREE.PointLight(0x55c4ff,0,size.y*2.2,1.6);beamLight.position.y=-size.y*.52;pivot.add(beamLight);
  const fit=()=>{const w=innerWidth,h=innerHeight;if(!w||!h)return;renderer.setSize(w,h,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';camera.aspect=w/h;
   const vfov=THREE.MathUtils.degToRad(27);const distH=(size.y/2)/Math.tan(vfov/2);
   const hfov=2*Math.atan(Math.tan(vfov/2)*camera.aspect);const distW=(size.x/2)/Math.tan(hfov/2);
@@ -129,8 +133,8 @@ function tick(now){requestAnimationFrame(tick);if(!pivot)return;
  const et=(now-enterStart)/1000;
  if(et<2.0){const u=Math.min(1,et/2.0),e=1-Math.pow(1-u,3);
   yaw+=(1-e)*-360;elev+=(1-e)*-modelH*.24;
-  if(beam)beam.material.opacity=.24*Math.sin(Math.PI*u);}
- else if(beam)beam.material.opacity=0;
+  const bo=Math.sin(Math.PI*u);if(beam)beam.material.opacity=.42*bo;if(beamGlow){beamGlow.material.opacity=.75*bo;}if(beamLight)beamLight.intensity=bo*2.2;}
+ else{if(beam)beam.material.opacity=0;if(beamGlow)beamGlow.material.opacity=0;if(beamLight)beamLight.intensity=0;}
  if(flipping){const ft=(now-flipStart)/1000;
   if(ft>=3.48){flipping=false;landed=true;glowStart=now;setEyes(true);}
   else{const s=interp(ft);elev+=s[1]/1007*modelH*1.35;pitch+=s[2];yaw+=s[3];bank+=s[4];}}
