@@ -82,7 +82,7 @@ function setEyes(hearts){heartsMode=hearts;eyeMeshes.forEach(function(e){
 e.geometry=hearts?heartGeom:chevGeom;e.material=hearts?heartMat:eyeMat;
 const sc=hearts?.9:1;e.scale.set(sc,sc,sc);});
 haloMat.map=hearts?redGlowTex:cyanGlowTex;haloMat.needsUpdate=true;
-if(hearts)glowStart=performance.now();}
+if(hearts){glowStart=performance.now();setTimeout(function(){if(heartsMode){eyes.scale.y=.08;setTimeout(function(){setEyes(false);eyes.scale.y=1;},180);}},4000);}}
 function sheenTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
 const g=x.createLinearGradient(0,0,512*.72,256*.78);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.28,'rgba(235,246,255,.35)');
 g.addColorStop(.58,'rgba(210,235,255,.08)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,512,256);
@@ -181,7 +181,7 @@ eyes.scale.y=bp<1?Math.max(.08,Math.abs(Math.cos(bp*Math.PI))):1;
 if(t>4.85&&!flipping&&!heartsMode){flipping=true;flipStart=t;setEyes(false);}}
 }else{robot.visible=true;beamGroup.visible=false;
 const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
-const gx=flipping?0:tx,gy=flipping?0:ty,w=4.5,k=Math.exp(-w*dt);
+const gx=flipping?0:tx,gy=flipping?0:ty,w=3,k=Math.exp(-w*dt);
 const dx=gx-sx,dy=gy-sy,bx2=vx-w*dx,by2=vy-w*dy;
 sx=gx+(-dx-bx2*dt)*k;sy=gy+(-dy-by2*dt)*k;
 vx=(vx-w*bx2*dt)*k;vy=(vy-w*by2*dt)*k;
