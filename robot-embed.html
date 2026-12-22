@@ -97,7 +97,15 @@ new THREE.MeshBasicMaterial({map:glowTex('rgba(0,174,255,.72)','rgba(0,110,235,.
 floorGlow.rotation.x=-Math.PI/2;floorGlow.position.set(0,-1.98,0);beamGroup.add(floorGlow);
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();
-robot.position.y=Math.sin(t*1.9)*.06+.14;robot.rotation.x=Math.sin(t*.9)*.025;robot.rotation.z=Math.cos(t*.75)*.02;
+const ENTRANCE=2.2;
+if(t<ENTRANCE){const p=Math.min(1,t/ENTRANCE),e=1-Math.pow(1-p,3);
+robot.position.y=-.9+(1.04)*e;robot.rotation.y=-Math.PI*2*e;
+robot.rotation.x=0;robot.rotation.z=0;
+const fade=p<.72?1:Math.max(0,1-(p-.72)/.28);
+outerBeam.material.opacity=.34*fade;innerBeam.material.opacity=.28*fade;floorGlow.material.opacity=.42*fade;
+beamGroup.visible=fade>0;
+}else{beamGroup.visible=false;robot.rotation.y=0;
+robot.position.y=Math.sin(t*1.9)*.06+.14;robot.rotation.x=Math.sin(t*.9)*.025;robot.rotation.z=Math.cos(t*.75)*.02;}
 const pulse=.94+Math.sin(t*2.5)*.06;eyeMat.emissiveIntensity=1.85*pulse;haloMat.opacity=.38*pulse;
 renderer.render(scene,camera);}
 animate();
