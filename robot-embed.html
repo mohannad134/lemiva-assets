@@ -181,7 +181,7 @@ eyes.scale.y=bp<1?Math.max(.08,Math.abs(Math.cos(bp*Math.PI))):1;
 if(t>4.85&&!flipping&&!heartsMode){flipping=true;flipStart=t;setEyes(false);}}
 }else{robot.visible=true;beamGroup.visible=false;
 const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
-const gx=flipping?0:tx,gy=flipping?0:ty,w=3,k=Math.exp(-w*dt);
+const gx=flipping?0:tx,gy=flipping?0:ty,w=2,k=Math.exp(-w*dt);
 const dx=gx-sx,dy=gy-sy,bx2=vx-w*dx,by2=vy-w*dy;
 sx=gx+(-dx-bx2*dt)*k;sy=gy+(-dy-by2*dt)*k;
 vx=(vx-w*bx2*dt)*k;vy=(vy-w*by2*dt)*k;
@@ -190,11 +190,11 @@ if(flipping){const ft=t-flipStart;
 if(ft>=3.48){flipping=false;setEyes(true);
 robot.position.y=.14;robot.rotation.set(0,0,0);}
 else{const f=flipAt(ft);
-robot.position.y=-.08+f[0]/1007*.68;
+robot.position.x*=.92;robot.position.y=-.08+f[0]/1007*.68;
 robot.rotation.x=(f[1]-32*sy)*D;robot.rotation.y=(f[2]+60*sx)*D;robot.rotation.z=(f[3]-4*sx)*D;}}
-else{robot.position.y=Math.sin(t*.9)*.07+Math.sin(t*.53+1.2)*.035-.28;robot.position.x=Math.sin(t*.3)*.35;
+else{robot.position.y=.14+Math.sin(t*.9)*.07+Math.sin(t*.53+1.2)*.035;robot.position.x=Math.sin(t*.3)*.35;
 robot.rotation.x=-32*sy*D+Math.sin(t*.45)*.015;
-robot.rotation.y=60*sx*D+Math.sin(t*.3)*6.28;
+robot.rotation.y=60*sx*D+((t*.45)%6.283);
 robot.rotation.z=-4*sx*D+Math.cos(t*.5)*.012+Math.sin(t*.33)*.006;}}
 const pulse=.94+Math.sin(t*2.5)*.06;
 if(heartsMode){const light=.5+.5*Math.cos((performance.now()-glowStart)*2*Math.PI/1900);
