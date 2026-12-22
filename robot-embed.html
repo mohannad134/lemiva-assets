@@ -77,12 +77,12 @@ loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.gl
  shadowBlob=new THREE.Mesh(new THREE.PlaneGeometry(size.x*1.25,size.x*.42),new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false}));
  shadowBlob.rotation.x=-Math.PI/2;shadowBlob.position.y=-size.y*.56;scene.add(shadowBlob);
  // entrance beam from underneath
- const beamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+ const beamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.NormalBlending,
   uniforms:{uA:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying vec2 vUv;uniform float uA;void main(){float a=pow(vUv.y,1.6)*uA;gl_FragColor=vec4(vec3(.45,.85,1.),a);}'});
+  fragmentShader:'varying vec2 vUv;uniform float uA;void main(){float a=pow(vUv.y,1.6)*uA;gl_FragColor=vec4(vec3(.15,.65,1.),a);}'});
  beam=new THREE.Mesh(new THREE.ConeGeometry(size.x*.34,size.y*.85,48,1,true),beamMat);
  beam.rotation.x=Math.PI;beam.position.y=-size.y*.86;scene.add(beam);
- const fit=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/h;
+ const fit=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';camera.aspect=w/h;
   const vfov=THREE.MathUtils.degToRad(30);const distH=(size.y/2)/Math.tan(vfov/2);
   const hfov=2*Math.atan(Math.tan(vfov/2)*camera.aspect);const distW=(size.x/2)/Math.tan(hfov/2);
   camera.position.set(0,size.y*.04,Math.max(distH,distW)*1.24);camera.lookAt(0,0,0);camera.updateProjectionMatrix();};
@@ -116,7 +116,7 @@ function tick(now){requestAnimationFrame(tick);if(!pivot)return;
  const et=(now-enterStart)/1000;
  if(et<2.2){const u=Math.min(1,et/2.2),e=1-Math.pow(1-u,3);
   yaw+=(1-e)*-360;elev+=(1-e)*-modelH*.28;
-  if(beam)beam.material.uniforms.uA.value=.5*Math.sin(Math.PI*Math.min(1,et/2.2));}
+  if(beam)beam.material.uniforms.uA.value=.55*Math.sin(Math.PI*Math.min(1,et/2.2));}
  else if(beam)beam.material.uniforms.uA.value=0;
  if(flipping){const ft=(now-flipStart)/1000;
   if(ft>=3.48){flipping=false;landed=true;glowStart=now;setEyes(true);}
@@ -124,6 +124,6 @@ function tick(now){requestAnimationFrame(tick);if(!pivot)return;
  pivot.position.y=baseY+elev;
  pivot.rotation.set(D(pitch),D(yaw),D(bank));
  if(shadowBlob){const sc=1-Math.min(.45,Math.max(0,elev)/modelH*.3);shadowBlob.scale.set(sc,sc,1);shadowBlob.material.opacity=.55+sc*.45;}
- if(landed&&hearts){const light=.5+.5*Math.cos((now-glowStart)*2*Math.PI/1900);mat.heart.opacity=(58+42*light)/100;}
+ if(landed&&hearts){const light=.5+.5*Math.cos((now-glowStart)*2*Math.PI/1900);const b=.72+.28*light;mat.heart.color.setRGB(b,b,b);mat.heart.opacity=1;}
  composer.render();}
 </script></body></html>
