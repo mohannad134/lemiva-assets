@@ -628,7 +628,7 @@ propsFactory.forEach((make, i) => {
   const mesh = make();
   const ang = (i / propsFactory.length) * Math.PI * 2 + 0.35;
   const dist = 0.26 + (i % 3) * 0.24;
-  mesh.position.set(Math.cos(ang) * dist, -1.92, Math.sin(ang) * dist);
+  mesh.position.set(Math.cos(ang) * dist, -2.55, Math.sin(ang) * dist);
   mesh.rotation.set(i * 0.9, i * 1.4, i * 0.6);
   mesh.castShadow = true;
   mesh.userData = {
