@@ -518,7 +518,7 @@ beamGroup.position.set(0, -0.78, 0);
 robot.add(beamGroup);
 
 const outerBeamMat = new THREE.MeshBasicMaterial({
-  map: beamTex,
+  color: 0x8fd8ff,
   transparent: true,
   opacity: 0,
   depthWrite: false,
@@ -530,7 +530,7 @@ outerBeam.position.set(0, -1.02, 0);
 beamGroup.add(outerBeam);
 
 const innerBeamMat = new THREE.MeshBasicMaterial({
-  map: beamTex,
+  color: 0x8fd8ff,
   transparent: true,
   opacity: 0,
   depthWrite: false,
