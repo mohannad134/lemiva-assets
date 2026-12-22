@@ -409,7 +409,7 @@ const haloMat = new THREE.MeshBasicMaterial({
   transparent: true,
   opacity: 0.65,
   depthWrite: false,
-  blending: THREE.AdditiveBlending
+  blending: THREE.NormalBlending
 });
 
 const eyeMeshes = [];
@@ -445,7 +445,7 @@ const sheen = new THREE.Mesh(
     transparent: true,
     opacity: 0.08,
     depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.NormalBlending
   })
 );
 sheen.position.set(-0.02, 0.02, 0.12);
@@ -523,7 +523,7 @@ const outerBeamMat = new THREE.MeshBasicMaterial({
   opacity: 0,
   depthWrite: false,
   side: THREE.DoubleSide,
-  blending: THREE.AdditiveBlending
+  blending: THREE.NormalBlending
 });
 const outerBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 1.05, 2.05, 56, 1, true), outerBeamMat);
 outerBeam.position.set(0, -1.02, 0);
@@ -535,7 +535,7 @@ const innerBeamMat = new THREE.MeshBasicMaterial({
   opacity: 0,
   depthWrite: false,
   side: THREE.DoubleSide,
-  blending: THREE.AdditiveBlending
+  blending: THREE.NormalBlending
 });
 const innerBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.52, 1.9, 40, 1, true), innerBeamMat);
 innerBeam.position.set(0, -0.94, 0);
@@ -745,15 +745,15 @@ function animate() {
     robot.position.set(0, BASE_Y, 0);
     robot.rotation.set(0, 0, 0);
     beamGroup.visible = true;
-    outerBeamMat.opacity = 0.62 * p;
-    innerBeamMat.opacity = 0.50 * p;
+    outerBeamMat.opacity = 0.38 * p;
+    innerBeamMat.opacity = 0.30 * p;
     floorGlowMat.opacity = 0.48 * p; beamDotsMat.opacity=0.95*p;
   } else if (t < 3.9) {
     // 3b. Beam sucks trash realistically in spiral
     const p = (t - 2.35) / 1.55;
     robot.position.set(0, BASE_Y + Math.sin(t * 2.8) * 0.03, 0);
-    outerBeamMat.opacity = 0.66 + 0.14 * Math.sin(p * Math.PI);
-    innerBeamMat.opacity = 0.52 + 0.12 * Math.sin(p * Math.PI);
+    outerBeamMat.opacity = 0.42 + 0.10 * Math.sin(p * Math.PI);
+    innerBeamMat.opacity = 0.32 + 0.08 * Math.sin(p * Math.PI);
     floorGlowMat.opacity = 0.5; beamDotsMat.opacity=0.95; beamDots.rotation.y=t*2.2;
     outerBeam.scale.set(1.15, 1, 1.15);
 
@@ -778,8 +778,8 @@ function animate() {
     const p = (t - 3.9) / 0.45;
     trashGroup.visible = false;
     const fade = 1 - p;
-    outerBeamMat.opacity = 0.62 * fade;
-    innerBeamMat.opacity = 0.50 * fade;
+    outerBeamMat.opacity = 0.38 * fade;
+    innerBeamMat.opacity = 0.30 * fade;
     floorGlowMat.opacity = 0.48 * fade; beamDotsMat.opacity=0.95*fade;
     beamGroup.visible = fade > 0.01;
     eyes.scale.y = Math.max(0.08, Math.abs(Math.cos(p * Math.PI)));
