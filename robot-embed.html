@@ -359,14 +359,14 @@ robot.add(dome);
 // Winter accessories
 const winter=new THREE.Group(); robot.add(winter);
 const scarfMat=new THREE.MeshPhysicalMaterial({color:0x14265e,roughness:.82,sheen:.7,sheenColor:0x7aa2ff});
-const scarf=new THREE.Mesh(new THREE.TorusGeometry(.72,.13,20,64),scarfMat);
-scarf.position.set(0,-.58,.08); scarf.rotation.x=Math.PI/2.15; scarf.scale.set(1.15,.82,1); winter.add(scarf);
-const scarfTail=new THREE.Mesh(new THREE.BoxGeometry(.24,.62,.07),scarfMat);
-scarfTail.position.set(.48,-.92,.58); scarfTail.rotation.z=-.12; winter.add(scarfTail);
+const scarf=new THREE.Mesh(new THREE.TorusGeometry(.68,.19,24,72),scarfMat);
+scarf.position.set(0,-.62,.18); scarf.rotation.x=Math.PI/2.35; scarf.scale.set(1.18,.9,1); winter.add(scarf);
+const scarfTail=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.42,8,20),scarfMat);
+scarfTail.position.set(.42,-.98,.62); scarfTail.scale.set(1,1,.45); scarfTail.rotation.z=-.12; winter.add(scarfTail);
 const muffMat=new THREE.MeshPhysicalMaterial({color:0x1b2f6b,roughness:.9,sheen:.8,sheenColor:0xffffff});
 [-.92,.92].forEach(x=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.24,32,24),muffMat);m.position.set(x,.08,.08);m.scale.set(.55,1.05,1.05);winter.add(m);});
 const band=new THREE.Mesh(new THREE.TorusGeometry(.92,.035,12,64,Math.PI),muffMat);
-band.position.set(0,.08,.08); band.rotation.z=0; winter.add(band);
+band.position.set(0,.08,-.02); band.rotation.z=0; band.scale.set(1,1.15,1); winter.add(band);
 
 // Embedded OLED Screen Face
 const face = new THREE.Group();
