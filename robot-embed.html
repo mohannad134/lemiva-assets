@@ -145,7 +145,7 @@ const clock=new THREE.Clock();
 let tx=0,ty=0,sx=0,sy=0,vx=0,vy=0,lastT=0,flipping=false,flipStart=0;
 container.style.cursor='pointer';
 addEventListener('pointermove',function(ev){tx=2*ev.clientX/innerWidth-1;ty=1-2*ev.clientY/innerHeight;});
-addEventListener('pointerleave',function(){tx=0;ty=0;});
+addEventListener('pointerleave',function(){tx=0;ty=0;});document.addEventListener('mouseleave',function(){tx=0;ty=0;});container.addEventListener('pointerleave',function(){tx=0;ty=0;});
 container.addEventListener('click',function(){
 if(clock.getElapsedTime()<5.5||flipping)return;
 flipping=true;flipStart=clock.getElapsedTime();setEyes(false);});
@@ -206,7 +206,7 @@ robot.position.y=.14;robot.rotation.set(0,0,0);}
 else{const f=flipAt(ft);
 robot.position.y=-.08+f[0]/1007*.68;
 robot.rotation.x=(f[1]-32*sy)*D;robot.rotation.y=(f[2]+60*sx)*D;robot.rotation.z=(f[3]-4*sx)*D;}}
-else{robot.position.y=Math.sin(t*1.25)*.07+.02;
+else{robot.position.y=Math.sin(t*1.25)*.07-.28;
 robot.rotation.x=-32*sy*D+Math.sin(t*.6)*.02;
 robot.rotation.y=60*sx*D;
 robot.rotation.z=-4*sx*D+Math.cos(t*.5)*.016;}}
