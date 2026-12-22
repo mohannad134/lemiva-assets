@@ -865,7 +865,7 @@ function animate() {
       const targetRotZ = -Math.cos(wt * 0.85) * 0.075 - sx * 0.06;
       robot.rotation.x += (targetRotX - robot.rotation.x) * Math.min(1, dt * 2.5);
       robot.rotation.y += (targetRotY - robot.rotation.y) * Math.min(1, dt * 2.5);
-      const wind=Math.max(0,Math.sin(t*.7))>0.92?Math.sin(t*7)*0.035:0; robot.rotation.z += ((targetRotZ+wind) - robot.rotation.z) * Math.min(1, dt * 2.5); scarfTail.rotation.z=-.12+wind*4+Math.sin(t*2.2)*.035;
+      const wind=Math.max(0,Math.sin(t*.7))>0.92?Math.sin(t*7)*0.035:0; robot.rotation.z += ((targetRotZ+wind) - robot.rotation.z) * Math.min(1, dt * 2.5); scarfTail.rotation.z=-.12+wind*4+Math.sin(t*2.2)*.035; eyes.scale.y=wind?0.55:1; robot.position.x+=wind?Math.sin(t*45)*0.006:0;
     }
   }
 
