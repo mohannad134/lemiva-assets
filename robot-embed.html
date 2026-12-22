@@ -1,69 +1,87 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}#c{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}</style>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}#c{position:fixed;inset:0}canvas{display:block;width:100%!important;height:100%!important;background:transparent!important}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
 <body><div id="c"></div><script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const container=document.getElementById('c');
 const scene=new THREE.Scene();scene.background=null;
-const camera=new THREE.PerspectiveCamera(36,container.clientWidth/container.clientHeight,.1,100);
-camera.position.set(1.35,.45,5.2);camera.lookAt(0,0,0);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+const camera=new THREE.PerspectiveCamera(32,container.clientWidth/container.clientHeight,.1,100);
+camera.position.set(1.18,.2,4.3);camera.lookAt(0,-.22,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,premultipliedAlpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth,container.clientHeight);
 renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 const pmrem=new THREE.PMREMGenerator(renderer);
-scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.85;
-const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(2.5,3.5,3);scene.add(key);
-const rim=new THREE.DirectionalLight(0x67e8f9,1.4);rim.position.set(-3,1.5,-2.5);scene.add(rim);
-const fill=new THREE.DirectionalLight(0xbfdbfe,.7);fill.position.set(-2.5,.5,3);scene.add(fill);
-scene.add(new THREE.AmbientLight(0xffffff,.25));
-function bodyTex(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
-x.fillStyle='#f2f4f8';x.fillRect(0,0,512,512);
-for(let i=0;i<9000;i++){const v=235+Math.random()*20;x.fillStyle='rgba('+v+','+(v+2)+','+(v+6)+',.5)';x.fillRect(Math.random()*512,Math.random()*512,1.4,1.4);}
-const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
-function roofTex(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
-x.fillStyle='#1e2578';x.fillRect(0,0,512,512);const cell=16;
-for(let j=0;j<32;j++)for(let i=0;i<32;i++){const over=(i+j)%2===0;x.fillStyle=over?'#28339b':'#161d5e';x.fillRect(i*cell,j*cell,cell,cell);
-x.fillStyle='rgba(255,255,255,.10)';if(over)x.fillRect(i*cell,j*cell,cell,3);else x.fillRect(i*cell,j*cell,3,cell);
-x.fillStyle='rgba(0,0,0,.22)';if(over)x.fillRect(i*cell,j*cell+cell-3,cell,3);else x.fillRect(i*cell+cell-3,j*cell,3,cell);}
-const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
-const bt=bodyTex(),rt=roofTex();
-function rrShape(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
-function extr(shape,depth,bevel){const g=new THREE.ExtrudeGeometry(shape,{depth:depth,bevelEnabled:true,bevelThickness:bevel||.02,bevelSize:bevel||.02,bevelSegments:4,curveSegments:32});g.center();return g;}
-const bodyMat=new THREE.MeshStandardMaterial({color:0xf2f4f8,map:bt,roughness:.55,metalness:.05,envMapIntensity:.65});
-const roofMat=new THREE.MeshStandardMaterial({color:0x1e2578,map:rt,bumpMap:rt,bumpScale:.6,roughness:.72,metalness:.08,envMapIntensity:.7});
-const bezelMat=new THREE.MeshPhysicalMaterial({color:0x0c2c5e,roughness:.18,metalness:.45,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.4});
-const glassMat=new THREE.MeshPhysicalMaterial({color:0x0a1f44,roughness:.06,metalness:.1,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.8,transparent:true,opacity:.96});
-const screenMat=new THREE.MeshStandardMaterial({color:0x04122e,roughness:.35,metalness:.2,emissive:0x06204d,emissiveIntensity:.55});
-const eyeMat=new THREE.MeshStandardMaterial({color:0xcffafe,emissive:0x67e8f9,emissiveIntensity:1.6,roughness:.3});
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=1.0;pmrem.dispose();
+const key=new THREE.DirectionalLight(0xfffaf2,2.35);key.position.set(3.2,5.2,4.8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=4;scene.add(key);
+const rim=new THREE.DirectionalLight(0x88ccff,1.25);rim.position.set(-4.5,2.5,-3.5);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xf0f6ff,0x263044,.8));
+function grain(repeat,contrast,base,woven){const size=512;
+function tex(isRough){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');const img=x.createImageData(size,size);
+for(let j=0;j<size;j++)for(let i=0;i<size;i++){const k=(j*size+i)*4;const weave=woven?(Math.sin(i*.72)*12+Math.sin(j*.72)*12):0;
+const delta=(Math.random()-.5)*contrast+weave;const v=isRough?Math.max(0,Math.min(255,base+delta*.85)):Math.max(0,Math.min(255,128+delta));
+img.data[k]=img.data[k+1]=img.data[k+2]=v;img.data[k+3]=255;}
+x.putImageData(img,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);return t;}
+return{bumpMap:tex(false),roughnessMap:tex(true)};}
+function glowTex(inner,mid){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+const g=x.createRadialGradient(128,128,4,128,128,128);g.addColorStop(0,inner);g.addColorStop(.35,mid);g.addColorStop(.7,'rgba(0,145,255,.04)');g.addColorStop(1,'rgba(0,0,0,0)');
+x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);}
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;r=Math.min(r,w/2,h/2);
+s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+function chevron(){const s=new THREE.Shape(),w=.21,h=.145,t=.078;
+s.moveTo(-w,-h*.55);s.lineTo(-.01,h*.92);s.quadraticCurveTo(0,h*1.02,.01,h*.92);s.lineTo(w,-h*.55);
+s.lineTo(w-t*.85,-h*.82);s.lineTo(0,h*.26);s.lineTo(-(w-t*.85),-h*.82);s.closePath();return s;}
+const bodyTex=grain(4,15,176,false),roofTex=grain(6,32,215,true);
+const bodyMat=new THREE.MeshPhysicalMaterial({color:0xf4f6fa,roughness:.66,clearcoat:.06,clearcoatRoughness:.5,bumpMap:bodyTex.bumpMap,bumpScale:.0035,roughnessMap:bodyTex.roughnessMap,envMapIntensity:.55});
+const roofMat=new THREE.MeshPhysicalMaterial({color:0x1a1e72,roughness:.84,metalness:.02,sheen:.35,sheenRoughness:.88,sheenColor:new THREE.Color(0x4b58c8),bumpMap:roofTex.bumpMap,bumpScale:.013,roughnessMap:roofTex.roughnessMap,envMapIntensity:.65});
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x050912,roughness:.05,metalness:.05,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:2.1});
+const eyeMat=new THREE.MeshStandardMaterial({color:0x0077e6,emissive:0x0044b3,emissiveIntensity:1.85,roughness:.2});
 const robot=new THREE.Group();scene.add(robot);
-const body=new THREE.Mesh(extr(rrShape(1.35,1.15,.16),.95,.035),bodyMat);body.position.y=-.18;robot.add(body);
-const roof=new THREE.Group();roof.position.y=.42;robot.add(roof);
-const panel=new THREE.BoxGeometry(1.02,.09,1.18);
-const rl=new THREE.Mesh(panel,roofMat);rl.position.set(-.42,.24,0);rl.rotation.z=.72;roof.add(rl);
-const rro=new THREE.Mesh(panel,roofMat);rro.position.set(.42,.24,0);rro.rotation.z=-.72;roof.add(rro);
-const ridge=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1.2,24),roofMat);ridge.rotation.x=Math.PI/2;ridge.position.y=.58;roof.add(ridge);
-const gable=new THREE.Shape();gable.moveTo(-.68,0);gable.lineTo(.68,0);gable.lineTo(0,.58);gable.closePath();
-const gf=new THREE.Mesh(extr(gable,.06,.01),bodyMat);gf.position.z=.44;roof.add(gf);
-const gb=gf.clone();gb.position.z=-.44;roof.add(gb);
-const chimney=new THREE.Mesh(new THREE.BoxGeometry(.2,.42,.2),bodyMat);chimney.position.set(.42,.72,-.18);roof.add(chimney);
-const face=new THREE.Group();face.position.set(0,-.05,.5);robot.add(face);
-face.add(new THREE.Mesh(extr(rrShape(1.02,.78,.18),.1,.025),bezelMat));
-const screen=new THREE.Mesh(extr(rrShape(.9,.66,.14),.04,.01),screenMat);screen.position.z=.055;face.add(screen);
-function eye(){const s=new THREE.Shape();s.moveTo(-.11,-.07);s.lineTo(0,.08);s.lineTo(.11,-.07);s.lineTo(.11,.02);s.lineTo(0,.16);s.lineTo(-.11,.02);s.closePath();return new THREE.Mesh(extr(s,.03,.008),eyeMat);}
-const el=eye();el.position.set(-.24,.02,.09);face.add(el);
-const er=eye();er.position.set(.24,.02,.09);face.add(er);
-const visor=new THREE.Mesh(extr(rrShape(.96,.72,.16),.03,.01),glassMat);visor.position.z=.12;face.add(visor);
-const refl=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.216,depthWrite:false});
-const r1=new THREE.Mesh(new THREE.PlaneGeometry(.16,.62),refl);r1.position.set(-.28,.02,.145);r1.rotation.z=.35;face.add(r1);
-const dome=new THREE.Mesh(new THREE.SphereGeometry(.30,40,24,0,Math.PI*2,Math.PI/2,Math.PI/2),bodyMat);
-dome.scale.set(1.15,.62,1);dome.position.y=-.78;robot.add(dome);
-robot.position.y=.08;
+const bw=.88,bhBottom=-.6,bhEave=.28,bhPeak=.88;
+const bs=new THREE.Shape();bs.moveTo(-bw+.12,bhBottom);bs.lineTo(bw-.12,bhBottom);bs.quadraticCurveTo(bw,bhBottom,bw,bhBottom+.12);
+bs.lineTo(bw,bhEave);bs.lineTo(0,bhPeak);bs.lineTo(-bw,bhEave);bs.lineTo(-bw,bhBottom+.12);bs.quadraticCurveTo(-bw,bhBottom,-bw+.12,bhBottom);
+const bodyDepth=1.12;
+const bodyGeom=new THREE.ExtrudeGeometry(bs,{depth:bodyDepth,bevelEnabled:true,bevelThickness:.11,bevelSize:.085,bevelSegments:10,curveSegments:20});
+bodyGeom.center();const body=new THREE.Mesh(bodyGeom,bodyMat);body.castShadow=true;body.receiveShadow=true;robot.add(body);
+const slope=Math.atan2(bhPeak-bhEave,bw),roofDepth=1.5;
+const panelGeom=new THREE.ExtrudeGeometry(rr(1.42,.135,.05),{depth:roofDepth,bevelEnabled:true,bevelThickness:.025,bevelSize:.022,bevelSegments:5});
+panelGeom.center();
+const leftRoof=new THREE.Mesh(panelGeom,roofMat);leftRoof.position.set(-.54,.59,0);leftRoof.rotation.z=slope;leftRoof.castShadow=true;robot.add(leftRoof);
+const rightRoof=new THREE.Mesh(panelGeom,roofMat);rightRoof.position.set(.54,.59,0);rightRoof.rotation.z=-slope;rightRoof.castShadow=true;robot.add(rightRoof);
+const ridgeGeom=new THREE.CylinderGeometry(.078,.078,roofDepth+.04,24);ridgeGeom.rotateX(Math.PI/2);
+const ridge=new THREE.Mesh(ridgeGeom,roofMat);ridge.position.set(0,.955,0);ridge.castShadow=true;robot.add(ridge);
+const chimneyGeom=new THREE.ExtrudeGeometry(rr(.27,.27,.08),{depth:.42,bevelEnabled:true,bevelThickness:.038,bevelSize:.026,bevelSegments:6});
+chimneyGeom.rotateX(-Math.PI/2);chimneyGeom.center();
+const chimney=new THREE.Mesh(chimneyGeom,bodyMat);chimney.position.set(.47,.69,-.18);chimney.castShadow=true;robot.add(chimney);
+const dome=new THREE.Mesh(new THREE.SphereGeometry(.325,36,22,0,Math.PI*2,Math.PI/2,Math.PI/2),bodyMat);
+dome.position.set(0,-.71,0);dome.scale.set(1.05,.78,1);dome.castShadow=true;robot.add(dome);
+const face=new THREE.Group();face.position.set(0,-.09,bodyDepth/2+.088);robot.add(face);
+const visorGeom=new THREE.ExtrudeGeometry(rr(1.16,.62,.20),{depth:.11,bevelEnabled:true,bevelThickness:.048,bevelSize:.035,bevelSegments:12,curveSegments:28});
+visorGeom.center();face.add(new THREE.Mesh(visorGeom,glassMat));
+const eyes=new THREE.Group();eyes.position.set(0,-.025,.106);face.add(eyes);
+const chevGeom=new THREE.ExtrudeGeometry(chevron(),{depth:.015,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:5});chevGeom.center();
+const haloMat=new THREE.MeshBasicMaterial({map:glowTex('rgba(0,110,230,.45)','rgba(0,65,180,.16)'),transparent:true,opacity:.38,depthWrite:false,blending:THREE.AdditiveBlending});
+[-.245,.245].forEach(function(px){const e=new THREE.Mesh(chevGeom,eyeMat);e.position.x=px;eyes.add(e);
+const halo=new THREE.Mesh(new THREE.PlaneGeometry(.55,.4),haloMat);halo.position.set(px,0,-.01);eyes.add(halo);});
+function sheenTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,512*.72,256*.78);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.28,'rgba(235,246,255,.35)');
+g.addColorStop(.58,'rgba(210,235,255,.08)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,512,256);
+const r=x.createRadialGradient(512*.12,256*.16,4,512*.12,256*.16,512*.42);r.addColorStop(0,'rgba(255,255,255,.65)');
+r.addColorStop(.45,'rgba(220,240,255,.16)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,512,256);
+return new THREE.CanvasTexture(c);}
+const sheen=new THREE.Mesh(new THREE.PlaneGeometry(1.04,.52),new THREE.MeshBasicMaterial({map:sheenTex(),transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending}));
+sheen.position.set(-.02,.02,.118);face.add(sheen);
+const dot=new THREE.Mesh(new THREE.PlaneGeometry(.18,.12),new THREE.MeshBasicMaterial({map:glowTex('rgba(255,255,255,.55)','rgba(210,235,255,.12)'),transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending}));
+dot.position.set(.42,.19,.118);face.add(dot);
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();
-robot.position.y=.08+Math.sin(t*1.6)*.035;renderer.render(scene,camera);}
+robot.position.y=Math.sin(t*1.9)*.06+.14;robot.rotation.x=Math.sin(t*.9)*.025;robot.rotation.z=Math.cos(t*.75)*.02;
+const pulse=.94+Math.sin(t*2.5)*.06;eyeMat.emissiveIntensity=1.85*pulse;haloMat.opacity=.38*pulse;
+renderer.render(scene,camera);}
 animate();
-addEventListener('resize',()=>{camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);});
+addEventListener('resize',function(){camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);});
 </script></body></html>
