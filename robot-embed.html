@@ -518,7 +518,7 @@ beamGroup.position.set(0, -0.78, 0);
 robot.add(beamGroup);
 
 const outerBeamMat = new THREE.MeshBasicMaterial({
-  color: 0x8fd8ff,
+  color: 0x38bdf8,
   transparent: true,
   opacity: 0,
   depthWrite: false,
@@ -530,7 +530,7 @@ outerBeam.position.set(0, -1.02, 0);
 beamGroup.add(outerBeam);
 
 const innerBeamMat = new THREE.MeshBasicMaterial({
-  color: 0x8fd8ff,
+  color: 0x38bdf8,
   transparent: true,
   opacity: 0,
   depthWrite: false,
@@ -557,7 +557,7 @@ beamGroup.add(floorGlow);
 
 
 // Christmas depth scene right background
-const xmas=new THREE.Group();xmas.position.set(.68,-1.95,-.35);xmas.scale.setScalar(.62);scene.add(xmas);
+const xmas=new THREE.Group();xmas.position.set(.68,-1.95,-.35);xmas.scale.setScalar(.62);xmas.visible=false;scene.add(xmas);
 const pineMat=new THREE.MeshPhysicalMaterial({color:0x14532d,roughness:.72,clearcoat:.25});
 [[0.72,1.05,0.55],[0.56,0.9,1.18],[0.4,0.75,1.75]].forEach(a=>{const c=new THREE.Mesh(new THREE.ConeGeometry(a[0],a[1],48),pineMat);c.position.y=a[2];c.castShadow=true;xmas.add(c);});
 const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.45,24),new THREE.MeshStandardMaterial({color:0x6b4423,roughness:.85}));trunk.position.y=.12;xmas.add(trunk);
@@ -746,14 +746,14 @@ function animate() {
     robot.rotation.set(0, 0, 0);
     beamGroup.visible = true;
     outerBeamMat.opacity = 0;
-    innerBeamMat.opacity = 0.30 * p;
+    innerBeamMat.opacity = 0.45 * p;
     floorGlowMat.opacity = 0.48 * p; beamDotsMat.opacity=0.95*p;
   } else if (t < 3.9) {
     // 3b. Beam sucks trash realistically in spiral
     const p = (t - 2.35) / 1.55;
     robot.position.set(0, BASE_Y + Math.sin(t * 2.8) * 0.03, 0);
     outerBeamMat.opacity = 0;
-    innerBeamMat.opacity = 0.32 + 0.08 * Math.sin(p * Math.PI);
+    innerBeamMat.opacity = 0.48 + 0.08 * Math.sin(p * Math.PI);
     floorGlowMat.opacity = 0.5; beamDotsMat.opacity=0.95; beamDots.rotation.y=t*2.2;
     outerBeam.scale.set(1.15, 1, 1.15);
 
@@ -779,7 +779,7 @@ function animate() {
     trashGroup.visible = false;
     const fade = 1 - p;
     outerBeamMat.opacity = 0;
-    innerBeamMat.opacity = 0.30 * fade;
+    innerBeamMat.opacity = 0.45 * fade;
     floorGlowMat.opacity = 0.48 * fade; beamDotsMat.opacity=0.95*fade;
     beamGroup.visible = fade > 0.01;
     eyes.scale.y = Math.max(0.08, Math.abs(Math.cos(p * Math.PI)));
