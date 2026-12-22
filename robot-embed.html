@@ -195,7 +195,7 @@ eyes.scale.y=bp<1?Math.max(.08,Math.abs(Math.cos(bp*Math.PI))):1;
 if(t>4.85&&!flipping&&!heartsMode){flipping=true;flipStart=t;setEyes(false);}}
 }else{robot.visible=true;beamGroup.visible=false;
 const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
-const gx=flipping?0:tx,gy=flipping?0:ty,w=7,k=Math.exp(-w*dt);
+const gx=flipping?0:tx,gy=flipping?0:ty,w=4.5,k=Math.exp(-w*dt);
 const dx=gx-sx,dy=gy-sy,bx2=vx-w*dx,by2=vy-w*dy;
 sx=gx+(-dx-bx2*dt)*k;sy=gy+(-dy-by2*dt)*k;
 vx=(vx-w*bx2*dt)*k;vy=(vy-w*by2*dt)*k;
@@ -206,7 +206,7 @@ robot.position.y=.14;robot.rotation.set(0,0,0);}
 else{const f=flipAt(ft);
 robot.position.y=.02+f[0]/1007*.5;
 robot.rotation.x=(f[1]-32*sy)*D;robot.rotation.y=(f[2]+60*sx)*D;robot.rotation.z=(f[3]-4*sx)*D;}}
-else{robot.position.y=Math.sin(t*1.25)*.07+.14;
+else{robot.position.y=Math.sin(t*1.25)*.07+.02;
 robot.rotation.x=-32*sy*D+Math.sin(t*.6)*.02;
 robot.rotation.y=60*sx*D;
 robot.rotation.z=-4*sx*D+Math.cos(t*.5)*.016;}}
