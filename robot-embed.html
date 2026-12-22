@@ -8,7 +8,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
@@ -17,7 +17,7 @@ const envScene=new THREE.Scene();envScene.background=new THREE.Color(0x1b2030);
 function card(w,h,c,i,pos){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(pos[0],pos[1],pos[2]);m.lookAt(0,0,0);envScene.add(m);}
 card(9,6,0xffffff,6,[5,6,6]);card(7,5,0xdbe6ff,3,[-7,3,4]);card(8,4,0xc6d6ff,4,[-3,5,-7]);card(12,12,0x22283c,1,[0,-8,0]);
 scene.environment=pmrem.fromScene(envScene,.035).texture;pmrem.dispose();
-scene.environmentIntensity=.50;
+scene.environmentIntensity=.85;
 const camera=new THREE.PerspectiveCamera(28,1,.01,100);
 scene.add(new THREE.HemisphereLight(0xf4f7ff,0x8b95b2,.34));
 const key=new THREE.DirectionalLight(0xfff9f0,2.25);key.position.set(2.2,3.2,3.4);key.castShadow=true;
@@ -50,10 +50,10 @@ function faceTex(kind){return canvasTex(1024,580,(x,w,h)=>{
   for(const cx of [352,672]){x.beginPath();x.moveTo(cx,438);x.bezierCurveTo(cx-196,302,cx-152,124,cx,226);x.bezierCurveTo(cx+152,124,cx+196,302,cx,438);x.fill();}}
 });}
 const mat={
- head:new THREE.MeshPhysicalMaterial({map:bodyTex,color:0xffffff,roughness:.38,metalness:0,clearcoat:.36,clearcoatRoughness:.40,sheen:.18,sheenRoughness:.72,sheenColor:new THREE.Color(0xd8dfef),envMapIntensity:.52}),
- roof:new THREE.MeshPhysicalMaterial({map:roofTex,bumpMap:canvasTex(256,256,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=105+Math.random()*45|0;x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(Math.random()*w,Math.random()*h,1.4,1.4);}},true),bumpScale:.12,color:0xffffff,roughness:.60,metalness:.03,clearcoat:.18,clearcoatRoughness:.52,envMapIntensity:.50}),
- white:new THREE.MeshPhysicalMaterial({map:chimmTex,color:0xffffff,roughness:.54,metalness:0,clearcoat:.14,clearcoatRoughness:.55,envMapIntensity:.45}),
- sphere:new THREE.MeshStandardMaterial({color:0xedeff4,roughness:.56,metalness:0,envMapIntensity:.42}),
+ head:new THREE.MeshStandardMaterial({color:0xf2f4f8,roughness:.55,metalness:.05,envMapIntensity:.65}),
+ roof:new THREE.MeshStandardMaterial({color:0x1e2578,roughness:.72,metalness:.08,envMapIntensity:.7}),
+ white:new THREE.MeshStandardMaterial({color:0xf2f4f8,roughness:.55,metalness:.05,envMapIntensity:.65}),
+ sphere:new THREE.MeshStandardMaterial({color:0xf2f4f8,roughness:.55,metalness:.05,envMapIntensity:.65}),
  chevron:new THREE.MeshBasicMaterial({map:faceTex('chevron'),toneMapped:false}),
  heart:new THREE.MeshBasicMaterial({map:faceTex('heart'),transparent:true,opacity:0})};
 let pivot,bodyGroup,faceGroup,chevrons,hearts,beam,beamGlow,beamLight,shadowBlob,modelH=2,baseY=0,enterStart=performance.now();
@@ -69,7 +69,7 @@ loader.load('https://cdn.jsdelivr.net/gh/mohannad134/lemiva-assets@main/robot.gl
  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  const faceKids=(byName['Face']||[])[0]?.children||[];
  faceKids.forEach(o=>o.visible=false);
- const frameMat=new THREE.MeshPhysicalMaterial({color:0x0a214d,roughness:.18,metalness:.05,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.85});
+ const frameMat=new THREE.MeshPhysicalMaterial({color:0x070b14,roughness:.08,metalness:.1,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.6});
  function screenPlane(mesh,material){mesh.geometry.computeBoundingBox();const bb=mesh.geometry.boundingBox;const sx=bb.max.x-bb.min.x,sy=bb.max.y-bb.min.y;
   const plane=new THREE.Mesh(new THREE.PlaneGeometry(sx*.96,sy*.94),material);
   plane.position.set((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,bb.max.z+1.5);mesh.add(plane);return plane;}
