@@ -557,7 +557,7 @@ beamGroup.add(floorGlow);
 
 
 // Christmas depth scene right background
-const xmas=new THREE.Group();xmas.position.set(1.55,-1.95,-1.15);scene.add(xmas);
+const xmas=new THREE.Group();xmas.position.set(1.02,-1.95,-1.25);xmas.scale.setScalar(.82);scene.add(xmas);
 const pineMat=new THREE.MeshPhysicalMaterial({color:0x14532d,roughness:.72,clearcoat:.25});
 [[0.72,1.05,0.55],[0.56,0.9,1.18],[0.4,0.75,1.75]].forEach(a=>{const c=new THREE.Mesh(new THREE.ConeGeometry(a[0],a[1],48),pineMat);c.position.y=a[2];c.castShadow=true;xmas.add(c);});
 const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.45,24),new THREE.MeshStandardMaterial({color:0x6b4423,roughness:.85}));trunk.position.y=.12;xmas.add(trunk);
