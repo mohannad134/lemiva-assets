@@ -523,7 +523,7 @@ const outerBeamMat = new THREE.MeshBasicMaterial({
   opacity: 0,
   depthWrite: false,
   side: THREE.DoubleSide,
-  blending: THREE.NormalBlending
+  blending: THREE.AdditiveBlending
 });
 const outerBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 1.05, 2.05, 56, 1, true), outerBeamMat);
 outerBeam.position.set(0, -1.02, 0);
@@ -535,13 +535,13 @@ const innerBeamMat = new THREE.MeshBasicMaterial({
   opacity: 0,
   depthWrite: false,
   side: THREE.DoubleSide,
-  blending: THREE.NormalBlending
+  blending: THREE.AdditiveBlending
 });
 const innerBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.52, 1.9, 40, 1, true), innerBeamMat);
 innerBeam.position.set(0, -0.94, 0);
 beamGroup.add(innerBeam);
 
-const beamDotsGeo=new THREE.BufferGeometry();const bd=[];for(let i=0;i<180;i++){const y=-Math.random()*1.95;const r=0.12+(-y)*0.38*Math.sqrt(Math.random());const a=Math.random()*6.283;bd.push(Math.cos(a)*r,y,Math.sin(a)*r);}beamDotsGeo.setAttribute('position',new THREE.Float32BufferAttribute(bd,3));const beamDotsMat=new THREE.PointsMaterial({color:0xbdf3ff,size:0.035,transparent:true,opacity:0,depthWrite:false});const beamDots=new THREE.Points(beamDotsGeo,beamDotsMat);beamDots.position.y=-0.05;beamGroup.add(beamDots);
+const beamDotsGeo=new THREE.BufferGeometry();const bd=[];for(let i=0;i<180;i++){const y=-Math.random()*1.95;const r=0.12+(-y)*0.38*Math.sqrt(Math.random());const a=Math.random()*6.283;bd.push(Math.cos(a)*r,y,Math.sin(a)*r);}beamDotsGeo.setAttribute('position',new THREE.Float32BufferAttribute(bd,3));const beamDotsMat=new THREE.PointsMaterial({color:0x7fe7ff,size:0.035,transparent:true,opacity:0,depthWrite:false});const beamDots=new THREE.Points(beamDotsGeo,beamDotsMat);beamDots.position.y=-0.05;beamGroup.add(beamDots);
 const floorGlowMat = new THREE.MeshBasicMaterial({
   map: makeGlowTex('rgba(0,180,255,0.75)', 'rgba(0,115,240,0.3)'),
   transparent: true,
