@@ -87,13 +87,13 @@ bx.fillStyle=bg;bx.fillRect(0,0,64,256);
 const beamTexture=new THREE.CanvasTexture(beamTexC);
 const beamGroup=new THREE.Group();beamGroup.position.set(0,-.78,0);robot.add(beamGroup);
 const outerBeam=new THREE.Mesh(new THREE.CylinderGeometry(.24,.96,2.0,56,1,true),
-new THREE.MeshBasicMaterial({map:beamTexture,transparent:true,opacity:.52,depthWrite:false,side:THREE.DoubleSide,blending:THREE.NormalBlending}));
+new THREE.MeshBasicMaterial({map:beamTexture,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide,blending:THREE.NormalBlending}));
 outerBeam.position.set(0,-1.0,0);beamGroup.add(outerBeam);
 const innerBeam=new THREE.Mesh(new THREE.CylinderGeometry(.14,.48,1.85,40,1,true),
-new THREE.MeshBasicMaterial({map:beamTexture,transparent:true,opacity:.44,depthWrite:false,side:THREE.DoubleSide,blending:THREE.NormalBlending}));
+new THREE.MeshBasicMaterial({map:beamTexture,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,blending:THREE.NormalBlending}));
 innerBeam.position.set(0,-.92,0);beamGroup.add(innerBeam);
 const floorGlow=new THREE.Mesh(new THREE.PlaneGeometry(2.25,2.25),
-new THREE.MeshBasicMaterial({map:glowTex('rgba(0,174,255,.72)','rgba(0,110,235,.28)'),transparent:true,opacity:.62,depthWrite:false,blending:THREE.NormalBlending,side:THREE.DoubleSide}));
+new THREE.MeshBasicMaterial({map:glowTex('rgba(0,174,255,.72)','rgba(0,110,235,.28)'),transparent:true,opacity:.42,depthWrite:false,blending:THREE.NormalBlending,side:THREE.DoubleSide}));
 floorGlow.rotation.x=-Math.PI/2;floorGlow.position.set(0,-1.98,0);beamGroup.add(floorGlow);
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();
