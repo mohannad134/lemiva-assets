@@ -204,7 +204,7 @@ if(flipping){const ft=t-flipStart;
 if(ft>=3.48){flipping=false;setEyes(true);
 robot.position.y=.14;robot.rotation.set(0,0,0);}
 else{const f=flipAt(ft);
-robot.position.y=.02+f[0]/1007*.5;
+robot.position.y=-.08+f[0]/1007*.68;
 robot.rotation.x=(f[1]-32*sy)*D;robot.rotation.y=(f[2]+60*sx)*D;robot.rotation.z=(f[3]-4*sx)*D;}}
 else{robot.position.y=Math.sin(t*1.25)*.07+.02;
 robot.rotation.x=-32*sy*D+Math.sin(t*.6)*.02;
