@@ -7,7 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const container=document.getElementById('c');
 const scene=new THREE.Scene();scene.background=null;
 const camera=new THREE.PerspectiveCamera(32,container.clientWidth/container.clientHeight,.1,100);
-camera.position.set(1.18,.2,4.3);camera.lookAt(0,-.22,0);
+camera.position.set(1.05,.15,5.6);camera.lookAt(0,-.05,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,premultipliedAlpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth,container.clientHeight);
 renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -83,5 +83,5 @@ robot.position.y=Math.sin(t*1.9)*.06+.14;robot.rotation.x=Math.sin(t*.9)*.025;ro
 const pulse=.94+Math.sin(t*2.5)*.06;eyeMat.emissiveIntensity=1.85*pulse;haloMat.opacity=.38*pulse;
 renderer.render(scene,camera);}
 animate();
-addEventListener('resize',function(){camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);});
+function fit(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;camera.aspect=w/h;const d=camera.aspect<1?6.4:5.6;camera.position.set(1.05*(d/5.6),.15,d);camera.lookAt(0,-.05,0);camera.updateProjectionMatrix();renderer.setSize(w,h);}addEventListener('resize',fit);fit();
 </script></body></html>
