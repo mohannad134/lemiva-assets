@@ -357,7 +357,7 @@ robot.add(dome);
 
 
 // Winter accessories
-const winter=new THREE.Group(); robot.add(winter);
+const winter=new THREE.Group(); winter.visible=false; robot.add(winter);
 const scarfMat=new THREE.MeshPhysicalMaterial({color:0x14265e,roughness:.82,sheen:.7,sheenColor:0x7aa2ff});
 const scarf=new THREE.Mesh(new THREE.TorusGeometry(.68,.19,24,72),scarfMat);
 scarf.position.set(0,-.62,.18); scarf.rotation.x=Math.PI/2.35; scarf.scale.set(1.18,.9,1); winter.add(scarf);
