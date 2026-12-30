@@ -672,7 +672,7 @@ addEventListener('touchend', () => { tx = 0; ty = 0; });
 addEventListener('pointerleave', () => { tx = 0; ty = 0; });
 document.addEventListener('mouseleave', () => { tx = 0; ty = 0; });
 
-let interactiveReady = false;
+let interactiveReady = false; let introBeamDone = false;
 let clickAnim = false;
 let clickStart = 0;
 let heartHoldTimer = null;
@@ -879,7 +879,7 @@ function animate() {
     haloMat.opacity = 0.64 * pulse;
   }
 
-  renderer.render(scene, camera);
+  if (t >= 4.35) introBeamDone = true; if (introBeamDone) { beamGroup.visible = false; trashGroup.visible = false; outerBeamMat.opacity = 0; innerBeamMat.opacity = 0; floorGlowMat.opacity = 0; beamDotsMat.opacity = 0; } else if (t >= 3.9) { trashGroup.visible = false; } renderer.render(scene, camera);
 }
 
 animate();
